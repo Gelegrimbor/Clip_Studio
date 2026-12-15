@@ -1,0 +1,6 @@
+{
+  "name": "Clip Studio",
+  "description": "Turn horizontal studio talk, podcasts, and radio segments into 9:16 vertical social shorts with AI highlight detection, framing controls, and live captions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

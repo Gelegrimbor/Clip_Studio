@@ -1,0 +1,1 @@
+Use these screens as LAYOUT REFERENCE ONLY. Do not build features yet. Only set up an empty React + TypeScript project and keep the screen files for reference. Wait for my next message, which has the full spec, PRD.md and DESIGN.md. You can hotlink images from the html

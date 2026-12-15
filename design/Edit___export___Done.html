@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clip Studio — Edit &amp; export (Done)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f3b6b2591fba8072===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#D2BBFF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#C3A6FF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#15121B',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie_edit</span>
+        </div>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-headline text-headline-md text-on-surface">Clip Studio</span>
+          <span class="hidden sm:inline font-label text-label-sm text-on-surface-variant">Social Shorts</span>
+        </div>
+      </div>
+
+      <!-- 3-Step Studio Flow Indicator -->
+      <nav aria-label="Studio workflow steps" class="hidden md:flex items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-full p-gutter-xs">
+        <a href="../upload/Upload.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">check_circle</span>
+          <span>Upload</span>
+        </a>
+        <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+        <a href="../pick-highlight/PickHighlight.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">check_circle</span>
+          <span>Pick highlight</span>
+        </a>
+        <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+        <a href="../edit-export/EditExport.html" aria-current="step" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+          <span class="font-mono text-mono-sm tabular-nums">3</span>
+          <span>Edit &amp; export</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md min-h-[40px] rounded-full bg-surface-container-high border border-outline-variant text-on-surface">
+          <label for="header-brand-select" class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Brand:</label>
+          <select id="header-brand-select" aria-label="Active station brand" class="bg-transparent border-0 p-0 pr-gutter-lg font-label text-label-sm text-on-surface focus:ring-0 cursor-pointer">
+            <option value="none" class="bg-surface-container text-on-surface">None</option>
+            <option value="lepak-fm" selected class="bg-surface-container text-on-surface">Lepak FM</option>
+            <option value="kopi-radio" class="bg-surface-container text-on-surface">Kopi Radio</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Column Editor Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Panel: Framing & Audio -->
+      <section aria-label="Video framing and audio controls" class="lg:col-span-3 rounded-xl bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+          <h1 class="font-headline text-headline-md text-on-surface">Framing &amp; audio</h1>
+          <span class="font-label text-label-sm text-primary">Reset</span>
+        </div>
+
+        <fieldset data-component-id="slider-range" data-component-type="slider" data-component-variant="range" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Trim range</legend>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">01:14 – 01:48</span>
+          </div>
+          <input type="range" min="60" max="100" value="74" class="w-full h-2 rounded-full bg-surface-container-highest accent-primary-container cursor-pointer">
+        </fieldset>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Crop offset</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">0%</span>
+          </div>
+          <input type="range" min="-50" max="50" value="0" class="w-full h-2 rounded-full bg-surface-container-highest accent-primary-container cursor-pointer">
+        </label>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Zoom</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">115%</span>
+          </div>
+          <input type="range" min="100" max="180" value="115" class="w-full h-2 rounded-full bg-surface-container-highest accent-primary-container cursor-pointer">
+        </label>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Audio boost</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">+4 dB</span>
+          </div>
+          <input type="range" min="0" max="12" value="4" class="w-full h-2 rounded-full bg-surface-container-highest accent-primary-container cursor-pointer">
+        </label>
+      </section>
+
+      <!-- Centre Stage: 9:16 Phone-Frame Preview -->
+      <section aria-label="9:16 vertical video preview" class="lg:col-span-5 flex flex-col items-center justify-center gap-gutter-md py-gutter-sm">
+        <div class="w-full max-w-[320px] aspect-[9/16] rounded-xl bg-surface-container-lowest border-4 border-surface-container-highest overflow-hidden relative shadow-xl flex flex-col justify-between">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNfuh77-t0eyrpE8wnOEbBDBFoEE-Pv0F4OKHseSGMt05qqBGkkIwe0V2hmPlsRxP8soHiMpvRbfwV43FZnxtmS3J5nAHZn3HlxpzMAl3EJHdD_JJ7l_uVJzOlkXvS8edPPWhnlq88MS3rsBOdvZLylch7O61H6FWQTrz_jFbmhqaWozWSRKdkVJpNVTOZZdtHBlsiEaQpDdU4B4ZUolGicxWRzvDhUgJcRdQpRCG1NaKu24r5FGRHHHRb-C-k" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-45" data-stitch-original-src="bd40b51fa7d32788===../../images/podcast_studio_wide.jpg">
+          <div class="absolute inset-0 bg-surface-container-lowest/45" aria-hidden="true"></div>
+
+          <div class="relative z-10 px-gutter-md pt-gutter-lg text-center">
+            <p class="font-headline text-headline-md font-bold text-on-surface text-balance" style="text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,1);">
+              Why KL drivers refuse to use signals in rain
+            </p>
+          </div>
+
+          <div class="relative z-10 w-full aspect-video overflow-hidden border-y border-outline-variant/60 bg-surface-container-lowest">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNfuh77-t0eyrpE8wnOEbBDBFoEE-Pv0F4OKHseSGMt05qqBGkkIwe0V2hmPlsRxP8soHiMpvRbfwV43FZnxtmS3J5nAHZn3HlxpzMAl3EJHdD_JJ7l_uVJzOlkXvS8edPPWhnlq88MS3rsBOdvZLylch7O61H6FWQTrz_jFbmhqaWozWSRKdkVJpNVTOZZdtHBlsiEaQpDdU4B4ZUolGicxWRzvDhUgJcRdQpRCG1NaKu24r5FGRHHHRb-C-k" alt="Lepak FM podcast studio clip preview" class="w-full h-full object-cover" style="transform: scale(1.15); object-position: 50% 50%;" data-stitch-original-src="bd40b51fa7d32788===../../images/podcast_studio_wide.jpg">
+            <div class="absolute top-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-headline text-label-sm tracking-wide">
+              LEPAK FM
+            </div>
+          </div>
+
+          <div class="relative z-10 px-gutter-md pb-gutter-lg flex flex-col items-center gap-gutter-sm text-center">
+            <p class="font-title text-title-md font-bold text-primary text-balance" style="text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,1);">
+              One drop of rain on Federal Highway and signals vanish!
+            </p>
+            <div class="flex items-center gap-gutter-sm">
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause 9:16 preview" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:text-primary cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              </button>
+              <span class="font-mono text-mono-sm text-on-surface bg-surface-container-lowest/80 px-gutter-sm py-gutter-xs rounded-full tabular-nums">
+                00:12 / 00:34
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Captions Inspector -->
+      <section aria-label="Captions inspector" class="lg:col-span-4 rounded-xl bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Editor inspector tabs" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-surface-container-lowest border border-outline-variant">
+          <button role="tab" aria-selected="true" class="min-h-[40px] px-gutter-sm py-gutter-xs rounded-sm bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Captions</span>
+          </button>
+          <button role="tab" aria-selected="false" class="min-h-[40px] px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Hook</span>
+          </button>
+          <button role="tab" aria-selected="false" class="min-h-[40px] px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Branding</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high font-mono text-mono-sm text-primary tabular-nums">00:00</span>
+              <span class="font-mono text-mono-sm text-outline" aria-hidden="true">→</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high font-mono text-mono-sm text-on-surface-variant tabular-nums">00:06</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface text-balance">Bro, look at the rain outside Petaling Jaya right now.</p>
+          </div>
+          <div class="rounded-md bg-surface-container-high border border-primary p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container/20 font-mono text-mono-sm text-primary tabular-nums">00:06</span>
+              <span class="font-mono text-mono-sm text-outline" aria-hidden="true">→</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container/20 font-mono text-mono-sm text-on-surface tabular-nums">00:14</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface">One drop of rain on Federal Highway and signals vanish!</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Export Bar: Export ready + Download MP4 -->
+  <footer class="sticky bottom-0 z-30 bg-surface-container-low border-t border-outline-variant">
+    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[22px] text-success" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-lg text-on-surface">Export ready</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">• LepakFM_RainSignals.mp4 (18.4 MB)</span>
+      </div>
+
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-inverse-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98] transition-colors duration-state-change cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+        <span data-design-text-token="label-lg">Download MP4</span>
+      </button>
+    </div>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clip Studio — Upload</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f3b6b2591fba8072===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#D2BBFF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#C3A6FF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#15121B',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie_edit</span>
+        </div>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-headline text-headline-md text-on-surface">Clip Studio</span>
+          <span class="hidden sm:inline font-label text-label-sm text-on-surface-variant">Social Shorts</span>
+        </div>
+      </div>
+
+      <!-- 3-Step Studio Flow Indicator -->
+      <nav aria-label="Studio workflow steps" class="hidden md:flex items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-full p-gutter-xs">
+        <a href="../upload/Upload.html" aria-current="step" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+          <span class="font-mono text-mono-sm tabular-nums">1</span>
+          <span>Upload</span>
+        </a>
+        <span class="material-symbols-outlined text-[16px] text-outline opacity-50" aria-hidden="true">chevron_right</span>
+        <span aria-disabled="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-outline opacity-50 font-label text-label-sm cursor-not-allowed select-none">
+          <span class="font-mono text-mono-sm tabular-nums">2</span>
+          <span>Pick highlight</span>
+        </span>
+        <span class="material-symbols-outlined text-[16px] text-outline opacity-50" aria-hidden="true">chevron_right</span>
+        <span aria-disabled="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-outline opacity-50 font-label text-label-sm cursor-not-allowed select-none">
+          <span class="font-mono text-mono-sm tabular-nums">3</span>
+          <span>Edit &amp; export</span>
+        </span>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md min-h-[40px] rounded-full bg-surface-container-high border border-outline-variant text-on-surface">
+          <label for="header-brand-select" class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Brand:</label>
+          <select id="header-brand-select" aria-label="Active station brand" class="bg-transparent border-0 p-0 pr-gutter-lg font-label text-label-sm text-on-surface focus:ring-0 cursor-pointer">
+            <option value="none" class="bg-surface-container text-on-surface">None</option>
+            <option value="lepak-fm" selected class="bg-surface-container text-on-surface">Lepak FM</option>
+            <option value="kopi-radio" class="bg-surface-container text-on-surface">Kopi Radio</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Page Title & Drag-and-Drop Upload Zone -->
+    <section class="max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+      <div class="text-center flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+          Turn studio talk into 9:16 shorts
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-2xl mx-auto">
+          Upload a horizontal podcast or radio segment. Clip Studio finds the sharpest hooks and formats them for TikTok, Reels, and Shorts.
+        </p>
+      </div>
+
+      <!-- Big Drag-and-Drop Zone -->
+      <div id="drop-zone" role="region" aria-label="Clip upload drop zone" class="rounded-xl bg-surface-container border-2 border-dashed border-outline-variant hover:border-primary transition-colors duration-state-change p-gutter-xl md:p-section flex flex-col items-center justify-center text-center gap-gutter-md cursor-pointer">
+        <div class="w-16 h-16 rounded-xl bg-primary-container/20 border border-primary/30 text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">cloud_upload</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md md:text-headline-lg text-on-surface">
+            Drop a clip, max 5 min
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant">
+            MP4, MOV, or WebM • 16:9 horizontal video up to 500 MB
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+          <input id="file-input" type="file" accept="video/mp4,video/quicktime,video/webm" class="sr-only">
+          <button id="browse-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-inverse-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98] transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-lg">Choose video file</span>
+          </button>
+
+          <a href="../pick-highlight/PickHighlight.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Use sample: Lepak FM Pagi Ep. 142</span>
+          </a>
+        </div>
+
+        <p id="upload-status" class="font-mono text-mono-sm text-primary hidden" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Exported This Session Strip -->
+    <section class="max-w-4xl w-full mx-auto flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Exported this session</h2>
+        <span class="font-label text-label-sm text-on-surface-variant">3 ready to post</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+        <!-- Export Card 1 -->
+        <a href="../edit-export/EditExport.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant hover:border-primary p-gutter-sm flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change">
+          <div class="relative w-16 aspect-[9/16] rounded-md overflow-hidden bg-surface-container-lowest shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBiYiFzbKiqJCEzS-xSpayIEMEYzMVVwZhtQM2PD9AEfpbZ0EW1jqcQToG-w-Pp7mmO78EG9D0HhRnnGycLBp85gOOtriWvaig2KE_cHC2jAX6wFBBkKJPOx8ubsNazOQbAdGS-wtqKNG7h6CwmrKlQRXzbClZR3mL6TRnu3KheQqDZF17mOtgYD8NMbq_VMduqB6jG0ltbi3i2WnMSipiYkfQkI8zciRyIjssefxdLZCbSss37yhsP0-0I2Ck" alt="Mamak 2am Nasi Lemak Debate vertical thumbnail" class="w-full h-full object-cover" data-stitch-original-src="1feda6336b8e7bec===../../images/export_thumb_mamak.jpg">
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-pretty">Mamak 2am Debate</h3>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lepak FM • 12m ago</p>
+            <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+              <span class="font-mono text-mono-sm text-primary tabular-nums">0:42</span>
+              <span class="font-label text-label-sm text-outline">•</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">MP4</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Export Card 2 -->
+        <a href="../edit-export/EditExport.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant hover:border-primary p-gutter-sm flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change">
+          <div class="relative w-16 aspect-[9/16] rounded-md overflow-hidden bg-surface-container-lowest shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAwokEs6vDcBPWJWxT9ITC9K0ER4TnfMFvro76fTt1mo2wKtc92YR9nZYsv2CzOJS0thiSvctihKBOKmiWSWbx0iT3pFzqLW0DtvGZFwNw-CaMK4dsaRj78-EZN5nzpiB6rWf-fNgy0onUYN02MVAVo2wIwpc0POimig5hzqIy2H7o4ZxBJhkf5eA4CPY8ymInDnJeMQlsy_TjLt7-5WnBCZSwq-tme2T5Rioj_4YSQduhjoKHf3kF4PGPj7YhiRg" alt="Federal Highway Rain Jam vertical thumbnail" class="w-full h-full object-cover" data-stitch-original-src="b791506b6b98cbf6===../../images/export_thumb_traffic.jpg">
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-pretty">Federal Hwy Rain Jam</h3>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Kopi Radio • 38m ago</p>
+            <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+              <span class="font-mono text-mono-sm text-primary tabular-nums">0:34</span>
+              <span class="font-label text-label-sm text-outline">•</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">MP4</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Export Card 3 -->
+        <a href="../edit-export/EditExport.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container hover:bg-surface-container-high border border-outline-variant hover:border-primary p-gutter-sm flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change">
+          <div class="relative w-16 aspect-[9/16] rounded-md overflow-hidden bg-surface-container-lowest shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrARlcIH11axAw11clZLJbX2E5KixigkJOtHWEKDdVEQhFtBwa5YIkx2SKZsQ6wOJ1Di633GkrOKvdU3g4h1ZjSywdY3UvGjU1HzQs1BHCgybtWZzSUoxs8yT2N3iM0DaSuF9t5HD5joyZYt2tXqvmWXAjLCJvlIQAvNI2CF-1u1j7VZX0tA0FNhcm7p039QUIsnKsKSeEvWTmTNXoP7mkQI0_QzHtcOI1k2NmxkQ3P92aYlW5pQaoZRmQSd9A" alt="Acoustic Session vertical thumbnail" class="w-full h-full object-cover" data-stitch-original-src="28a1df1c2907b324===../../images/export_thumb_guest.jpg">
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-pretty">Live Studio Acoustic</h3>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lepak FM • 1h ago</p>
+            <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+              <span class="font-mono text-mono-sm text-primary tabular-nums">0:58</span>
+              <span class="font-label text-label-sm text-outline">•</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">WebM</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var dropZone = document.getElementById('drop-zone');
+      var fileInput = document.getElementById('file-input');
+      var browseBtn = document.getElementById('browse-btn');
+      var statusEl = document.getElementById('upload-status');
+
+      browseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropZone.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) return;
+        fileInput.click();
+      });
+
+      function handleFile(file) {
+        if (!file) return;
+        statusEl.textContent = 'Loaded "' + file.name + '" — ready to analyze.';
+        statusEl.classList.remove('hidden');
+      }
+
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) {
+          handleFile(fileInput.files[0]);
+        }
+      });
+
+      dropZone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropZone.classList.add('border-primary', 'bg-surface-container-high');
+      });
+
+      dropZone.addEventListener('dragleave', function () {
+        dropZone.classList.remove('border-primary', 'bg-surface-container-high');
+      });
+
+      dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropZone.classList.remove('border-primary', 'bg-surface-container-high');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

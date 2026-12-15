@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Colour — semantic */
+  /* Matched to the Stitch screens (violet on near-black) */
+  --color-primary: #7C3AED;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #C4B5FD;
+  --color-on-secondary: #1E1B2E;
+  --color-accent: #7C3AED;
+  --color-on-accent: #FFFFFF;
+  --color-background: #131118;
+  --color-foreground: #F4F4F5;
+  --color-card: #1E1C25;
+  --color-card-foreground: #F4F4F5;
+  --color-muted: #26232F;
+  --color-muted-foreground: #A1A1AA;
+  --color-border: rgba(255, 255, 255, 0.10);
+  --color-border-strong: rgba(255, 255, 255, 0.20);
+  --color-destructive: #DC2626;
+  --color-on-destructive: #FFFFFF;
+  --color-success: #22C55E;
+  --color-warning: #D97706;
+  --color-ring: #A78BFA;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Canvas overlay tokens */
+  --color-canvas-bg: #0B0A10;
+  --color-canvas-text: #FFFFFF;
+  --color-canvas-outline: #000000;
+  --color-canvas-scrim: rgba(0, 0, 0, 0.45);
+
+  /* Brand preset accent tokens */
+  --brand-lepak-accent: #C4B5FD;
+  --brand-lepak-tint: rgba(124, 58, 237, 0.34);
+  --brand-lepak-badge: #7C3AED;
+  --brand-lepak-on-badge: #FFFFFF;
+  --brand-kopi-accent: #FBBF24;
+  --brand-kopi-tint: rgba(217, 119, 6, 0.34);
+  --brand-kopi-badge: #D97706;
+  --brand-kopi-on-badge: #1E1B2E;
+
+  /* Typography */
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Spacing */
+  --space-2xs: 0.125rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Borders */
+  --border-thin: 1px;
+  --border-thick: 2px;
+
+  /* Shadows (dark-tuned) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 3px rgba(167, 139, 250, 0.45);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layers */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+
+  /* Layout & component dimensions */
+  --header-height: 64px;
+  --sidebar-width: 320px;
+  --content-max: 1440px;
+  --content-narrow: 896px;
+  --modal-max-width: 500px;
+  --video-modal-max-width: 420px;
+  --toast-max-width: 380px;
+  --touch-target: 40px;
+  --touch-target-lg: 44px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 28px;
+  --icon-xl: 40px;
+  --preview-frame-width: 300px;
+  --preview-frame-width-mobile: 240px;
+  --fullscreen-stage-max-w: 1120px;
+  --fullscreen-portrait-max-h: 82vh;
+  --fullscreen-landscape-max-h: 78vh;
+  --thumb-width: 54px;
+  --slider-track-height: 6px;
+  --slider-thumb-size: 18px;
+  --scrubber-hit-height: 24px;
+  --scrubber-track-height: 6px;
+  --scrubber-track-hover-height: 8px;
+  --scrubber-thumb-size: 14px;
+  --progress-height: 8px;
+  --progress-min-width: 200px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clip Studio — Pick highlight (Error)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f3b6b2591fba8072===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D2BBFF',
+        'on-primary': '#3F008E',
+        'primary-container': '#7C3AED',
+        'on-primary-container': '#EDE0FF',
+        'secondary': '#D2BBFF',
+        'on-secondary': '#3B1E6F',
+        'secondary-container': '#523787',
+        'on-secondary-container': '#C3A6FF',
+        'tertiary': '#FFB784',
+        'on-tertiary': '#4F2500',
+        'tertiary-container': '#A15100',
+        'on-tertiary-container': '#FFE0CD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#15121B',
+        'on-background': '#E8DFEE',
+        'surface': '#15121B',
+        'surface-dim': '#15121B',
+        'surface-bright': '#3C3742',
+        'surface-container-lowest': '#100D16',
+        'surface-container-low': '#1D1A24',
+        'surface-container': '#221E28',
+        'surface-container-high': '#2C2833',
+        'surface-container-highest': '#37333E',
+        'on-surface': '#E8DFEE',
+        'surface-variant': '#4A4455',
+        'on-surface-variant': '#CCC3D8',
+        'outline': '#958DA1',
+        'outline-variant': '#4A4455',
+        'inverse-surface': '#E8DFEE',
+        'inverse-on-surface': '#332F39',
+        'inverse-primary': '#732EE4',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+    <div class="max-w-[1440px] mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">movie_edit</span>
+        </div>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-headline text-headline-md text-on-surface">Clip Studio</span>
+          <span class="hidden sm:inline font-label text-label-sm text-on-surface-variant">Social Shorts</span>
+        </div>
+      </div>
+
+      <!-- 3-Step Studio Flow Indicator -->
+      <nav aria-label="Studio workflow steps" class="hidden md:flex items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-full p-gutter-xs">
+        <a href="../upload/Upload.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[14px] text-success" aria-hidden="true">check_circle</span>
+          <span>Upload</span>
+        </a>
+        <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">chevron_right</span>
+        <a href="../pick-highlight/PickHighlight.html" aria-current="step" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+          <span class="font-mono text-mono-sm tabular-nums">2</span>
+          <span>Pick highlight</span>
+        </a>
+        <span class="material-symbols-outlined text-[16px] text-outline opacity-50" aria-hidden="true">chevron_right</span>
+        <span aria-disabled="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-outline opacity-50 font-label text-label-sm cursor-not-allowed select-none">
+          <span class="font-mono text-mono-sm tabular-nums">3</span>
+          <span>Edit &amp; export</span>
+        </span>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md min-h-[40px] rounded-full bg-surface-container-high border border-outline-variant text-on-surface">
+          <label for="header-brand-select" class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Brand:</label>
+          <select id="header-brand-select" aria-label="Active station brand" class="bg-transparent border-0 p-0 pr-gutter-lg font-label text-label-sm text-on-surface focus:ring-0 cursor-pointer">
+            <option value="none" class="bg-surface-container text-on-surface">None</option>
+            <option value="lepak-fm" selected class="bg-surface-container text-on-surface">Lepak FM</option>
+            <option value="kopi-radio" class="bg-surface-container text-on-surface">Kopi Radio</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left Video Player + Right Error State -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Column: Video Player (7 cols on desktop) -->
+      <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <a href="../upload/Upload.html" aria-label="Back to upload" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:text-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+            <div class="min-w-0">
+              <h1 class="font-headline text-headline-md text-on-surface truncate">LepakFM_Pagi_Ep142_Raw.mp4</h1>
+              <p class="font-label text-label-sm text-on-surface-variant tabular-nums">16:9 Source • 04:38 total</p>
+            </div>
+          </div>
+
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            1920×1080
+          </span>
+        </div>
+
+        <!-- 16:9 Video Player Card -->
+        <div class="rounded-xl bg-surface-container-lowest border border-outline-variant overflow-hidden flex flex-col">
+          <div class="relative aspect-video bg-surface-container-lowest overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNfuh77-t0eyrpE8wnOEbBDBFoEE-Pv0F4OKHseSGMt05qqBGkkIwe0V2hmPlsRxP8soHiMpvRbfwV43FZnxtmS3J5nAHZn3HlxpzMAl3EJHdD_JJ7l_uVJzOlkXvS8edPPWhnlq88MS3rsBOdvZLylch7O61H6FWQTrz_jFbmhqaWozWSRKdkVJpNVTOZZdtHBlsiEaQpDdU4B4ZUolGicxWRzvDhUgJcRdQpRCG1NaKu24r5FGRHHHRb-C-k" alt="Lepak FM Pagi hosts talking in studio" class="w-full h-full object-cover" data-stitch-original-src="bd40b51fa7d32788===../../images/podcast_studio_wide.jpg">
+            <button type="button" aria-label="Play or pause clip" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-primary-container/90 text-on-primary-container hover:bg-primary-container flex items-center justify-center shadow-lg transition-transform duration-state-change hover:scale-105 cursor-pointer">
+              <span class="material-symbols-outlined text-[32px]" aria-hidden="true">play_arrow</span>
+            </button>
+          </div>
+
+          <div class="p-gutter-md bg-surface-container flex flex-col gap-gutter-sm border-t border-outline-variant">
+            <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden"></div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:text-primary cursor-pointer">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+                </button>
+                <span class="font-mono text-mono-md text-on-surface tabular-nums">00:00 / 04:38</span>
+              </div>
+              <button type="button" aria-label="Mute audio" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:text-primary cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Error State -->
+      <section aria-live="assertive" class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <div class="rounded-xl bg-surface-container border border-outline-variant p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md min-h-[420px]">
+          <div class="w-16 h-16 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px]" aria-hidden="true">error_outline</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs max-w-sm">
+            <h2 class="font-headline text-headline-md text-on-surface">Couldn&#39;t analyse this clip</h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">
+              Speech levels were too low or background music drowned out the hosts. Try again or trim your own segment.
+            </p>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-sm pt-gutter-xs">
+            <a href="../pick-highlight-loading/PickHighlightLoading.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-inverse-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Try again</span>
+            </a>
+
+            <a href="../edit-export/EditExport.html" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md font-label text-label-lg text-primary hover:underline">
+              Skip and edit manually
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+
+
+</body></html>
