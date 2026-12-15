@@ -1,6 +1,6 @@
 import React from 'react';
 import { Uploader } from '../components/features/Uploader';
-import type { SessionExport, VideoAsset } from '../types';
+import type { SavedProject, SessionExport, VideoAsset } from '../types';
 
 interface UploadPageProps {
   asset: VideoAsset | null;
@@ -8,12 +8,17 @@ interface UploadPageProps {
   isLoading: boolean;
   errorMessage: string | null;
   sessionExports: SessionExport[];
+  savedProjects: SavedProject[];
+  projectsLoading: boolean;
+  cloudAvailable: boolean;
   onSelectFile: (file: File) => void;
   onUseSample: () => void;
   onClearError: () => void;
   onContinueToHighlights: () => void;
   onContinueToEditor: () => void;
   onDownloadSessionExport: (item: SessionExport) => void;
+  onOpenSavedProject: (project: SavedProject, loadedAsset: VideoAsset) => void;
+  onDeleteSavedProject: (projectId: string) => Promise<void>;
 }
 
 export const UploadPage: React.FC<UploadPageProps> = (props) => {

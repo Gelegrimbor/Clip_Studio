@@ -53,16 +53,54 @@ export interface PostCopy {
   hashtags: string[];
 }
 
+export type CloudSaveStatus =
+  | 'idle'
+  | 'saving'
+  | 'saved'
+  | 'offline'
+  | 'unavailable';
+
+export interface SavedProject {
+  id: string;
+  title: string;
+  sourceFileName: string;
+  sourceDurationSec: number;
+  trim: {
+    start: number;
+    end: number;
+  };
+  cropOffset: number;
+  zoom: number;
+  backgroundBlur: number;
+  backgroundDim: number;
+  audioBoostDb: number;
+  hook: string;
+  captions: CaptionLine[];
+  captionStyle: CaptionStyleId;
+  motionPreset: MotionPresetId;
+  hookIntro: HookAnimationId;
+  progressBar: boolean;
+  brandId: BrandId;
+  aspect: AspectRatioId;
+  postCopy: PostCopy | null;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
 export interface SessionExport {
   id: string;
+  projectId?: string | null;
   title: string;
   fileName: string;
   durationSec: number;
   format: ExportFormat;
+  aspect?: AspectRatioId;
+  brandId?: BrandId;
   sizeBytes: number;
   blobUrl: string;
   createdAtLabel: string;
   thumbnailUrl?: string;
+  cloudOnly?: boolean;
 }
 
 export interface ToastMessage {

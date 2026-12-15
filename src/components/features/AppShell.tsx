@@ -3,6 +3,8 @@ import {
   CheckCircle2,
   ChevronRight,
   Clapperboard,
+  CloudOff,
+  Loader2,
   Moon,
   Sun,
   WifiOff,
@@ -12,12 +14,13 @@ import { BRAND_PRESET_LIST } from '../../config/branding.config';
 import { ROUTES, type AppRoutePath } from '../../config/routes';
 import { STRINGS } from '../../content/strings.en';
 import type { ThemeMode } from '../../hooks/useTheme';
-import type { BrandId } from '../../types';
+import type { BrandId, CloudSaveStatus } from '../../types';
 
 interface AppShellProps {
   currentPath: string;
   hasAsset: boolean;
   isOnline: boolean;
+  cloudStatus: CloudSaveStatus;
   brand: BrandId;
   theme: ThemeMode;
   onToggleTheme: () => void;
@@ -30,6 +33,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentPath,
   hasAsset,
   isOnline,
+  cloudStatus,
   brand,
   theme,
   onToggleTheme,
@@ -154,7 +158,41 @@ export const AppShell: React.FC<AppShellProps> = ({
             </nav>
           )}
 
-          <div className="flex items-center gap-[var(--space-sm)] shrink-0">
+          <div className="flex items-center gap-[var(--space-xs)] sm:gap-[var(--space-sm)] shrink-0">
+            {(cloudStatus === 'saving' ||
+              cloudStatus === 'saved' ||
+              cloudStatus === 'offline') && (
+              <span
+                role="status"
+                aria-live="polite"
+                className={`inline-flex items-center gap-[var(--space-xs)] px-[var(--space-sm)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] border text-[length:var(--text-xs)] font-[var(--weight-medium)] whitespace-nowrap ${
+                  cloudStatus === 'offline'
+                    ? 'bg-[var(--color-muted)] border-[var(--color-border-strong)] text-[var(--color-warning)]'
+                    : 'bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-foreground)]'
+                }`}
+              >
+                {cloudStatus === 'saving' && (
+                  <Loader2
+                    className="w-[var(--icon-sm)] h-[var(--icon-sm)] cs-spin text-[var(--color-secondary)] shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                {cloudStatus === 'saved' && (
+                  <CheckCircle2
+                    className="w-[var(--icon-sm)] h-[var(--icon-sm)] text-[var(--color-success)] shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                {cloudStatus === 'offline' && (
+                  <CloudOff
+                    className="w-[var(--icon-sm)] h-[var(--icon-sm)] shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{STRINGS.app.cloudStatus[cloudStatus]}</span>
+              </span>
+            )}
+
             <div className="inline-flex items-center gap-[var(--space-xs)] px-[var(--space-sm)] sm:px-[var(--space-md)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] bg-[var(--color-card)] border border-[var(--color-border)]">
               <label
                 htmlFor="header-brand-select"
@@ -218,6 +256,22 @@ export const AppShell: React.FC<AppShellProps> = ({
               aria-hidden="true"
             />
             <span>{STRINGS.app.offlineBanner}</span>
+          </div>
+        </div>
+      )}
+
+      {isOnline && cloudStatus === 'unavailable' && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-[var(--color-card)] border-b border-[var(--color-border)] px-[var(--space-md)] py-[var(--space-xs)]"
+        >
+          <div className="max-w-[var(--content-max)] mx-auto flex items-center justify-center gap-[var(--space-xs)] text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+            <CloudOff
+              className="w-[var(--icon-sm)] h-[var(--icon-sm)] shrink-0"
+              aria-hidden="true"
+            />
+            <span>{STRINGS.app.cloudStatus.unavailable}</span>
           </div>
         </div>
       )}

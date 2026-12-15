@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Eye, Film, ImagePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Cloud, Eye, Film, ImagePlus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CaptionEditor } from '../components/features/CaptionEditor';
 import { ExportBar } from '../components/features/ExportBar';
@@ -31,6 +31,7 @@ import type {
   BrandId,
   CaptionLine,
   CaptionStyleId,
+  CloudSaveStatus,
   ExportFormat,
   ExportStatus,
   FramingSettings,
@@ -53,6 +54,9 @@ interface EditorPageProps {
   hasSourceAiCaptions: boolean;
   brand: BrandId;
   exportStatus: ExportStatus;
+  cloudStatus: CloudSaveStatus;
+  canSaveProject: boolean;
+  onSaveProject: () => void;
   onChangeFraming: (next: FramingSettings) => void;
   onChangeHookText: (next: string) => void;
   onChangeHookAnimation: (next: HookAnimationId) => void;
@@ -84,6 +88,9 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   hasSourceAiCaptions,
   brand,
   exportStatus,
+  cloudStatus,
+  canSaveProject,
+  onSaveProject,
   onChangeFraming,
   onChangeHookText,
   onChangeHookAnimation,
@@ -350,18 +357,46 @@ export const EditorPage: React.FC<EditorPageProps> = ({
             className="order-3 lg:order-1 lg:col-span-3"
           >
             <Card className="flex flex-col gap-[var(--space-lg)]">
-              <div className="flex items-center justify-between gap-[var(--space-sm)] border-b border-[var(--color-border)] pb-[var(--space-sm)]">
-                <h1 className="text-[length:var(--text-lg)] font-[var(--weight-semibold)]">
-                  {STRINGS.editor.framingTitle}
-                </h1>
-                {isLocked ? (
-                  <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-                    {STRINGS.editor.controlsLocked}
-                  </span>
-                ) : (
-                  <Button variant="ghost" size="sm" onClick={handleReset}>
-                    {STRINGS.editor.resetControls}
+              <div className="flex flex-col gap-[var(--space-sm)] border-b border-[var(--color-border)] pb-[var(--space-sm)]">
+                <div className="flex items-center justify-between gap-[var(--space-sm)]">
+                  <h1 className="text-[length:var(--text-lg)] font-[var(--weight-semibold)]">
+                    {STRINGS.editor.framingTitle}
+                  </h1>
+                  {isLocked ? (
+                    <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+                      {STRINGS.editor.controlsLocked}
+                    </span>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={handleReset}>
+                      {STRINGS.editor.resetControls}
+                    </Button>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-[var(--space-sm)]">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={!canSaveProject || isLocked}
+                    loading={cloudStatus === 'saving'}
+                    title={!canSaveProject ? STRINGS.editor.cloudUnavailableNote : undefined}
+                    onClick={onSaveProject}
+                    className="w-full"
+                    icon={
+                      <Cloud
+                        className="w-[var(--icon-sm)] h-[var(--icon-sm)]"
+                        aria-hidden="true"
+                      />
+                    }
+                  >
+                    {cloudStatus === 'saving'
+                      ? STRINGS.editor.savingProject
+                      : STRINGS.editor.saveProject}
                   </Button>
+                </div>
+                {cloudStatus === 'unavailable' && (
+                  <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+                    {STRINGS.editor.cloudUnavailableNote}
+                  </span>
                 )}
               </div>
 

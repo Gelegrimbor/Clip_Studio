@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Cloud-synced Clip Studio project metadata and edit settings (no video or audio binary data).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Display title derived from hook headline or source file name."
+        },
+        "sourceFileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Expected local video filename used to verify re-selection."
+        },
+        "sourceDurationSec": {
+          "type": "number",
+          "description": "Duration in seconds of the original local video."
+        },
+        "trim": {
+          "type": "object",
+          "description": "Clip trim bounds { start, end } in seconds."
+        },
+        "cropOffset": {
+          "type": "number",
+          "description": "Horizontal crop offset (-50 to 50)."
+        },
+        "zoom": {
+          "type": "number",
+          "description": "Foreground video zoom multiplier (1 to 2)."
+        },
+        "backgroundBlur": {
+          "type": "number",
+          "description": "Background blur radius in pixels (0 to 48)."
+        },
+        "backgroundDim": {
+          "type": "number",
+          "description": "Background scrim darkness percentage (0 to 90)."
+        },
+        "audioBoostDb": {
+          "type": "number",
+          "description": "Audio gain boost in dB (0 to 12)."
+        },
+        "hook": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Top hook headline overlay text."
+        },
+        "captions": {
+          "type": "array",
+          "description": "Timed caption lines (max 120 items)."
+        },
+        "captionStyle": {
+          "type": "string",
+          "enum": ["bold-pop", "karaoke", "minimal", "boxed"],
+          "description": "Selected caption visual style preset."
+        },
+        "motionPreset": {
+          "type": "string",
+          "enum": ["none", "slow-push", "punch-in", "drift"],
+          "description": "Selected camera motion preset."
+        },
+        "hookIntro": {
+          "type": "string",
+          "enum": ["none", "slide-down", "pop"],
+          "description": "Selected hook intro animation preset."
+        },
+        "progressBar": {
+          "type": "boolean",
+          "description": "Whether the bottom progress bar overlay is enabled."
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["none", "lepak-fm", "kopi-radio"],
+          "description": "Active station branding preset ID."
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5"],
+          "description": "Output aspect ratio preset."
+        },
+        "postCopy": {
+          "type": "object",
+          "description": "Optional social post caption and hashtags object."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was last saved."
+        }
+      },
+      "required": [
+        "title",
+        "sourceFileName",
+        "sourceDurationSec",
+        "trim",
+        "cropOffset",
+        "zoom",
+        "backgroundBlur",
+        "backgroundDim",
+        "audioBoostDb",
+        "hook",
+        "captions",
+        "captionStyle",
+        "motionPreset",
+        "hookIntro",
+        "progressBar",
+        "brandId",
+        "aspect",
+        "postCopy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Metadata log of a completed browser video export (no exported video file stored).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Associated project document ID or null."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display title of the exported clip."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Total exported duration in seconds."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["MP4", "WebM"],
+          "description": "Encoded output container format."
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5"],
+          "description": "Exported aspect ratio."
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["none", "lepak-fm", "kopi-radio"],
+          "description": "Brand preset applied to export."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when export completed."
+        }
+      },
+      "required": [
+        "projectId",
+        "title",
+        "durationSec",
+        "format",
+        "aspect",
+        "brandId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User-owned edit projects keyed by anonymous Firebase UID."
+    },
+    "/users/{uid}/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/ExportRecord" },
+      "description": "User-owned recent export metadata logs keyed by anonymous Firebase UID."
+    }
+  }
+}

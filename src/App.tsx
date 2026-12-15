@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AppShell } from './components/features/AppShell';
 import { ToastContainer } from './components/ui/Toast';
@@ -12,6 +12,16 @@ import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import { analyzeClipAudio } from './lib/audio';
 import { sliceCaptionsForTrim } from './lib/captions';
+import {
+  deleteUserProject,
+  fetchUserExports,
+  fetchUserProjects,
+  initAnonymousAuth,
+  recordUserExport,
+  saveUserProject,
+  type FirebaseAuthState,
+  type SaveProjectDraft,
+} from './lib/firebase';
 import {
   loadVideoAssetFromUrl,
   probeSampleVideoExists,
@@ -28,11 +38,13 @@ import type {
   BrandId,
   CaptionLine,
   CaptionStyleId,
+  CloudSaveStatus,
   ExportStatus,
   FramingSettings,
   HighlightSuggestion,
   HookAnimationId,
   PostCopy,
+  SavedProject,
   SessionExport,
   VideoAsset,
 } from './types';
@@ -122,8 +134,23 @@ export default function App() {
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
   const [sessionExports, setSessionExports] = useState<SessionExport[]>([]);
 
+  const [authState, setAuthState] = useState<FirebaseAuthState>({
+    authReady: false,
+    available: false,
+    uid: null,
+    needsAnonymousConsoleEnable: false,
+  });
+  const [savedProjects, setSavedProjects] = useState<SavedProject[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [cloudExports, setCloudExports] = useState<SessionExport[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [saveOpStatus, setSaveOpStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+
   const assetUrlRef = useRef<string | null>(null);
   const analyzeAbortRef = useRef<AbortController | null>(null);
+  const autosaveTimerRef = useRef<number | null>(null);
+  const lastSavedSnapshotRef = useRef<string>('');
+  const savedCloudExportMapRef = useRef<Set<string>>(new Set());
 
   const hasUnsavedChanges =
     Boolean(asset) &&
@@ -143,6 +170,41 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const unsubscribe = initAnonymousAuth((next) => {
+      setAuthState(next);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!authState.available || !authState.uid || !isOnline) return;
+    let cancelled = false;
+    setProjectsLoading(true);
+
+    Promise.all([
+      fetchUserProjects(authState.uid),
+      fetchUserExports(authState.uid),
+    ])
+      .then(([projects, exportsList]) => {
+        if (cancelled) return;
+        setSavedProjects(projects);
+        setCloudExports(exportsList);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.warn('Cloud library load failed:', err);
+        setAuthState((prev) => ({ ...prev, available: false }));
+      })
+      .finally(() => {
+        if (!cancelled) setProjectsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authState.available, authState.uid, isOnline]);
+
+  useEffect(() => {
     const onPopState = () => {
       setCurrentPath(window.location.pathname || ROUTES.UPLOAD);
     };
@@ -153,6 +215,9 @@ export default function App() {
   useEffect(() => {
     return () => {
       analyzeAbortRef.current?.abort();
+      if (autosaveTimerRef.current !== null) {
+        window.clearTimeout(autosaveTimerRef.current);
+      }
       if (assetUrlRef.current && !assetUrlRef.current.startsWith('/')) {
         URL.revokeObjectURL(assetUrlRef.current);
       }
@@ -233,6 +298,13 @@ export default function App() {
 
   const initializeAssetState = (loaded: VideoAsset) => {
     analyzeAbortRef.current?.abort();
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+    setActiveProjectId(null);
+    setSaveOpStatus('idle');
+    lastSavedSnapshotRef.current = '';
     setAsset(loaded);
     setHighlights([]);
     setSelectedHighlightId(null);
@@ -259,6 +331,201 @@ export default function App() {
     setAspectRatio(APP_CONFIG.DEFAULT_ASPECT_RATIO);
     setExportStatus('idle');
   };
+
+  const buildSnapshotKey = useCallback(
+    (
+      targetAsset: VideoAsset,
+      draft: Omit<SaveProjectDraft, 'sourceFileName' | 'sourceDurationSec'>
+    ) =>
+      JSON.stringify({
+        assetId: targetAsset.id,
+        fileName: targetAsset.fileName,
+        durationSec: targetAsset.durationSec,
+        ...draft,
+      }),
+    []
+  );
+
+  const currentSnapshotKey = useMemo(() => {
+    if (!asset) return '';
+    return buildSnapshotKey(asset, {
+      framing,
+      hookText,
+      hookAnimation,
+      captions,
+      captionStyle,
+      showProgressBar,
+      brand,
+      aspectRatio,
+      postCopy,
+    });
+  }, [
+    asset,
+    framing,
+    hookText,
+    hookAnimation,
+    captions,
+    captionStyle,
+    showProgressBar,
+    brand,
+    aspectRatio,
+    postCopy,
+    buildSnapshotKey,
+  ]);
+
+  const performCloudSave = useCallback(
+    async (manualTrigger: boolean) => {
+      if (!asset || !authState.available || !authState.uid || !isOnline) return;
+      if (autosaveTimerRef.current !== null) {
+        window.clearTimeout(autosaveTimerRef.current);
+        autosaveTimerRef.current = null;
+      }
+
+      const draft: SaveProjectDraft = {
+        sourceFileName: asset.fileName,
+        sourceDurationSec: asset.durationSec,
+        framing,
+        hookText,
+        hookAnimation,
+        captions,
+        captionStyle,
+        showProgressBar,
+        brand,
+        aspectRatio,
+        postCopy,
+      };
+      const snapKey = buildSnapshotKey(asset, {
+        framing,
+        hookText,
+        hookAnimation,
+        captions,
+        captionStyle,
+        showProgressBar,
+        brand,
+        aspectRatio,
+        postCopy,
+      });
+
+      setSaveOpStatus('saving');
+      try {
+        const savedId = await saveUserProject(authState.uid, activeProjectId, draft);
+        setActiveProjectId(savedId);
+        lastSavedSnapshotRef.current = snapKey;
+        setSaveOpStatus('saved');
+
+        const nowMs = Date.now();
+        const savedTitle =
+          (hookText.trim() || asset.fileName).slice(
+            0,
+            APP_CONFIG.PROJECT_TITLE_MAX_CHARS
+          ) || 'Untitled clip';
+        const optimisticItem: SavedProject = {
+          id: savedId,
+          title: savedTitle,
+          sourceFileName: asset.fileName,
+          sourceDurationSec: asset.durationSec,
+          trim: { start: framing.trimStartSec, end: framing.trimEndSec },
+          cropOffset: framing.cropOffset,
+          zoom: framing.zoom,
+          backgroundBlur: framing.backgroundBlur,
+          backgroundDim: framing.backgroundDim,
+          audioBoostDb: framing.audioBoostDb,
+          hook: hookText,
+          captions,
+          captionStyle,
+          motionPreset: framing.motionPreset,
+          hookIntro: hookAnimation,
+          progressBar: showProgressBar,
+          brandId: brand,
+          aspect: aspectRatio,
+          postCopy,
+          createdAtMs: nowMs,
+          updatedAtMs: nowMs,
+        };
+
+        setSavedProjects((prev) => [
+          optimisticItem,
+          ...prev.filter((p) => p.id !== savedId),
+        ]);
+
+        if (manualTrigger) {
+          showToast('success', STRINGS.editor.savedToast);
+        }
+      } catch (err) {
+        console.warn('Cloud project save failed:', err);
+        setSaveOpStatus('idle');
+        if (manualTrigger) {
+          showToast('error', STRINGS.editor.saveErrorToast);
+        }
+      }
+    },
+    [
+      asset,
+      authState.available,
+      authState.uid,
+      isOnline,
+      activeProjectId,
+      framing,
+      hookText,
+      hookAnimation,
+      captions,
+      captionStyle,
+      showProgressBar,
+      brand,
+      aspectRatio,
+      postCopy,
+      buildSnapshotKey,
+      showToast,
+    ]
+  );
+
+  // Debounced autosave while editing in /editor
+  useEffect(() => {
+    if (
+      normalizedPath !== ROUTES.EDITOR ||
+      !asset ||
+      !authState.available ||
+      !authState.uid ||
+      !isOnline ||
+      exportStatus === 'exporting'
+    ) {
+      return;
+    }
+
+    if (!currentSnapshotKey || currentSnapshotKey === lastSavedSnapshotRef.current) {
+      return;
+    }
+
+    // Establish baseline when first entering editor on a brand new untouched clip
+    if (lastSavedSnapshotRef.current === '' && activeProjectId === null) {
+      lastSavedSnapshotRef.current = currentSnapshotKey;
+      return;
+    }
+
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+    }
+    autosaveTimerRef.current = window.setTimeout(() => {
+      void performCloudSave(false);
+    }, APP_CONFIG.AUTOSAVE_DEBOUNCE_MS);
+
+    return () => {
+      if (autosaveTimerRef.current !== null) {
+        window.clearTimeout(autosaveTimerRef.current);
+        autosaveTimerRef.current = null;
+      }
+    };
+  }, [
+    normalizedPath,
+    asset,
+    authState.available,
+    authState.uid,
+    isOnline,
+    exportStatus,
+    currentSnapshotKey,
+    activeProjectId,
+    performCloudSave,
+  ]);
 
   const handleSelectFile = async (file: File) => {
     setUploadError(null);
@@ -356,6 +623,7 @@ export default function App() {
   };
 
   const handleDownloadSessionExport = (item: SessionExport) => {
+    if (!item.blobUrl) return;
     const link = document.createElement('a');
     link.href = item.blobUrl;
     link.download = item.fileName;
@@ -363,6 +631,137 @@ export default function App() {
     link.click();
     document.body.removeChild(link);
   };
+
+  const handleOpenSavedProject = (project: SavedProject, loadedAsset: VideoAsset) => {
+    analyzeAbortRef.current?.abort();
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+
+    if (assetUrlRef.current && !assetUrlRef.current.startsWith('/')) {
+      URL.revokeObjectURL(assetUrlRef.current);
+    }
+    assetUrlRef.current = loadedAsset.objectUrl;
+
+    const safeTrimStart = Math.max(
+      0,
+      Math.min(
+        project.trim.start,
+        Math.max(0, loadedAsset.durationSec - APP_CONFIG.MIN_TRIM_DURATION_SEC)
+      )
+    );
+    const maxTrimEnd = Math.min(
+      loadedAsset.durationSec,
+      safeTrimStart + APP_CONFIG.MAX_OUTPUT_DURATION_SEC
+    );
+    const safeTrimEnd = Math.max(
+      Math.min(loadedAsset.durationSec, safeTrimStart + APP_CONFIG.MIN_TRIM_DURATION_SEC),
+      Math.min(project.trim.end, maxTrimEnd)
+    );
+
+    const restoredFraming: FramingSettings = {
+      trimStartSec: safeTrimStart,
+      trimEndSec: safeTrimEnd,
+      cropOffset: project.cropOffset,
+      zoom: project.zoom,
+      backgroundBlur: project.backgroundBlur,
+      backgroundDim: project.backgroundDim,
+      audioBoostDb: project.audioBoostDb,
+      motionPreset: project.motionPreset,
+    };
+
+    lastSavedSnapshotRef.current = buildSnapshotKey(loadedAsset, {
+      framing: restoredFraming,
+      hookText: project.hook,
+      hookAnimation: project.hookIntro,
+      captions: project.captions,
+      captionStyle: project.captionStyle,
+      showProgressBar: project.progressBar,
+      brand: project.brandId,
+      aspectRatio: project.aspect,
+      postCopy: project.postCopy,
+    });
+
+    setAsset(loadedAsset);
+    setActiveProjectId(project.id);
+    setFraming(restoredFraming);
+    setHookText(project.hook);
+    setHookAnimation(project.hookIntro);
+    setCaptions(project.captions);
+    setSourceAiCaptions([]);
+    setCaptionStyle(project.captionStyle);
+    setShowProgressBar(project.progressBar);
+    setBrand(project.brandId);
+    setAspectRatio(project.aspect);
+    setPostCopy(project.postCopy);
+    setHighlights([]);
+    setSelectedHighlightId(null);
+    setAnalyzedAssetId(loadedAsset.id);
+    setAnalyzeLoading(false);
+    setAnalyzeError(null);
+    setExportStatus('idle');
+    setSaveOpStatus('saved');
+
+    showToast('success', STRINGS.projects.reopenRestoredToast);
+    navigate(ROUTES.EDITOR);
+  };
+
+  const handleDeleteSavedProject = async (projectId: string) => {
+    if (!authState.available || !authState.uid) return;
+    try {
+      await deleteUserProject(authState.uid, projectId);
+      setSavedProjects((prev) => prev.filter((p) => p.id !== projectId));
+      if (activeProjectId === projectId) {
+        setActiveProjectId(null);
+        setSaveOpStatus('idle');
+      }
+      showToast('info', STRINGS.projects.deletedToast);
+    } catch (err) {
+      console.warn('Delete saved project failed:', err);
+      showToast('error', STRINGS.projects.deleteErrorToast);
+    }
+  };
+
+  const handleExportComplete = (item: SessionExport) => {
+    const enriched: SessionExport = {
+      ...item,
+      projectId: activeProjectId,
+      aspect: aspectRatio,
+      brandId: brand,
+    };
+    setSessionExports((prev) => [enriched, ...prev]);
+
+    if (authState.available && authState.uid && isOnline) {
+      recordUserExport(authState.uid, {
+        projectId: activeProjectId,
+        title: item.title,
+        durationSec: item.durationSec,
+        format: item.format,
+        aspect: aspectRatio,
+        brandId: brand,
+      })
+        .then((cloudId) => {
+          savedCloudExportMapRef.current.add(cloudId);
+        })
+        .catch((err) => {
+          console.warn('Could not log export metadata to Firestore:', err);
+        });
+    }
+  };
+
+  const recentExports = useMemo(() => {
+    const visibleCloud = cloudExports.filter(
+      (exp) => !savedCloudExportMapRef.current.has(exp.id)
+    );
+    return [...sessionExports, ...visibleCloud].slice(0, APP_CONFIG.CLOUD_LIST_LIMIT);
+  }, [sessionExports, cloudExports]);
+
+  const cloudStatus: CloudSaveStatus = !isOnline
+    ? 'offline'
+    : authState.authReady && !authState.available
+      ? 'unavailable'
+      : saveOpStatus;
 
   if (!browserSupport.supported) {
     return <UnsupportedPage missingApis={browserSupport.missingApis} />;
@@ -380,6 +779,7 @@ export default function App() {
           currentPath={normalizedPath}
           hasAsset={Boolean(asset)}
           isOnline={isOnline}
+          cloudStatus={cloudStatus}
           brand={brand}
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -401,13 +801,18 @@ export default function App() {
                   sampleAvailable={sampleAvailable}
                   isLoading={uploadLoading}
                   errorMessage={uploadError}
-                  sessionExports={sessionExports}
+                  sessionExports={recentExports}
+                  savedProjects={savedProjects}
+                  projectsLoading={projectsLoading}
+                  cloudAvailable={authState.available}
                   onSelectFile={handleSelectFile}
                   onUseSample={handleUseSample}
                   onClearError={() => setUploadError(null)}
                   onContinueToHighlights={() => navigate(ROUTES.HIGHLIGHTS)}
                   onContinueToEditor={handleSkipToEditor}
                   onDownloadSessionExport={handleDownloadSessionExport}
+                  onOpenSavedProject={handleOpenSavedProject}
+                  onDeleteSavedProject={handleDeleteSavedProject}
                 />
               )}
 
@@ -443,6 +848,9 @@ export default function App() {
                   hasSourceAiCaptions={sourceAiCaptions.length > 0}
                   brand={brand}
                   exportStatus={exportStatus}
+                  cloudStatus={cloudStatus}
+                  canSaveProject={authState.available && isOnline}
+                  onSaveProject={() => void performCloudSave(true)}
                   onChangeFraming={setFraming}
                   onChangeHookText={setHookText}
                   onChangeHookAnimation={setHookAnimation}
@@ -455,9 +863,7 @@ export default function App() {
                   onChangeBrand={handleBrandChange}
                   onChangeExportStatus={setExportStatus}
                   onBackToUpload={() => navigate(ROUTES.UPLOAD)}
-                  onExportComplete={(item) =>
-                    setSessionExports((prev) => [item, ...prev])
-                  }
+                  onExportComplete={handleExportComplete}
                   onToast={showToast}
                 />
               )}

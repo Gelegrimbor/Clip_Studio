@@ -46,3 +46,12 @@
 - [x] Extend `POST /api/analyze` schema with `postCopy` (`caption` ≤ 150 chars + 5 `hashtags`) and render editable `Post copy` card in Editor with Copy buttons and manual empty state; document in `/docs/ARCHITECTURE.md`
 - [x] Add dark/light theme toggle in header with `[data-theme="light"]` token overrides in `tokens.css` (canvas stays dark), `localStorage` persistence (`try/catch`), `prefers-color-scheme` default, and ≥ 4.5:1 contrast check
 - [x] Verify `DESIGN.md` pre-delivery checklist for both dark and light themes
+
+## Phase 5: Firebase Cloud Sync (Minimal)
+- [x] Provision Firebase Firestore & Auth (`asia-southeast1`) with `firebase-applet-config.json` and `firebase-blueprint.json` (no Firebase Storage; video/audio stay local)
+- [x] Implement anonymous sign-in on app load (`src/lib/firebase.ts`) with graceful fallback (`"Cloud save unavailable"`) when unavailable
+- [x] Write, ESLint-validate (`@firebase/eslint-plugin-security-rules`), and deploy strict user-scoped `/firestore.rules` (`users/{uid}/projects` and `users/{uid}/exports`)
+- [x] Add `"Save project"` button + debounced (`2s`) autosave in Editor and `"Saved"` / `"Saving…"` / `"Offline"` / `"Cloud save unavailable"` header status chip
+- [x] Add `"Saved projects"` list on Upload screen with **Open** (source file name + duration match check & mismatch continue modal) and **Delete** (confirm modal)
+- [x] Upgrade `"Exported this session"` to `"Recent exports"` backed by Firestore `users/{uid}/exports` with in-memory offline fallback
+- [x] Document Firestore schema and security rules in `/docs/ARCHITECTURE.md`
