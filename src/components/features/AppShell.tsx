@@ -1,9 +1,17 @@
 import React from 'react';
-import { CheckCircle2, ChevronRight, Clapperboard, WifiOff } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronRight,
+  Clapperboard,
+  Moon,
+  Sun,
+  WifiOff,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { BRAND_PRESET_LIST } from '../../config/branding.config';
 import { ROUTES, type AppRoutePath } from '../../config/routes';
 import { STRINGS } from '../../content/strings.en';
+import type { ThemeMode } from '../../hooks/useTheme';
 import type { BrandId } from '../../types';
 
 interface AppShellProps {
@@ -11,6 +19,8 @@ interface AppShellProps {
   hasAsset: boolean;
   isOnline: boolean;
   brand: BrandId;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onBrandChange: (brand: BrandId) => void;
   onNavigate: (path: AppRoutePath) => void;
   children: React.ReactNode;
@@ -21,6 +31,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   hasAsset,
   isOnline,
   brand,
+  theme,
+  onToggleTheme,
   onBrandChange,
   onNavigate,
   children,
@@ -114,7 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               />
             </div>
             <div className="flex items-baseline gap-[var(--space-sm)]">
-              <span className="text-[length:var(--text-xl)] font-[var(--weight-bold)] text-[var(--color-foreground)] whitespace-nowrap">
+              <span className="text-[length:var(--text-lg)] sm:text-[length:var(--text-xl)] font-[var(--weight-bold)] text-[var(--color-foreground)] whitespace-nowrap">
                 {STRINGS.app.name}
               </span>
               <span className="hidden sm:inline text-[length:var(--text-xs)] text-[var(--color-muted-foreground)] whitespace-nowrap">
@@ -143,10 +155,10 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
 
           <div className="flex items-center gap-[var(--space-sm)] shrink-0">
-            <div className="inline-flex items-center gap-[var(--space-xs)] px-[var(--space-md)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] bg-[var(--color-card)] border border-[var(--color-border)]">
+            <div className="inline-flex items-center gap-[var(--space-xs)] px-[var(--space-sm)] sm:px-[var(--space-md)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] bg-[var(--color-card)] border border-[var(--color-border)]">
               <label
                 htmlFor="header-brand-select"
-                className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)] whitespace-nowrap"
+                className="hidden sm:inline text-[length:var(--text-xs)] text-[var(--color-muted-foreground)] whitespace-nowrap"
               >
                 {STRINGS.app.brandLabel}:
               </label>
@@ -168,6 +180,28 @@ export const AppShell: React.FC<AppShellProps> = ({
                 ))}
               </select>
             </div>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={
+                theme === 'dark'
+                  ? STRINGS.app.switchToLight
+                  : STRINGS.app.switchToDark
+              }
+              aria-label={
+                theme === 'dark'
+                  ? STRINGS.app.switchToLight
+                  : STRINGS.app.switchToDark
+              }
+              className="inline-flex items-center justify-center w-[var(--touch-target)] h-[var(--touch-target)] rounded-[var(--radius-full)] bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-foreground)] hover:border-[var(--color-ring)] active:scale-[0.96] cursor-pointer cs-focus-ring transition-[border-color,transform] duration-[var(--duration-fast)]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-[var(--icon-sm)] h-[var(--icon-sm)]" aria-hidden="true" />
+              ) : (
+                <Moon className="w-[var(--icon-sm)] h-[var(--icon-sm)]" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </header>

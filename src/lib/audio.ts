@@ -1,7 +1,7 @@
 import { APP_CONFIG } from '../config/app.config';
 import { API_ROUTES } from '../config/routes';
 import { STRINGS } from '../content/strings.en';
-import type { CaptionLine, HighlightSuggestion } from '../types';
+import type { CaptionLine, HighlightSuggestion, PostCopy } from '../types';
 
 export interface AudioChain {
   gainNode: GainNode;
@@ -11,6 +11,7 @@ export interface AudioChain {
 export interface AnalyzeAudioResult {
   highlights: HighlightSuggestion[];
   captions: CaptionLine[];
+  postCopy: PostCopy | null;
 }
 
 export function dbToLinearGain(db: number): number {
@@ -171,6 +172,10 @@ export async function analyzeClipAudio(
           end?: unknown;
           text?: unknown;
         }>;
+        postCopy?: {
+          caption?: unknown;
+          hashtags?: unknown[];
+        } | null;
         error?: { code?: string; message?: string };
       }
     | null;
@@ -228,5 +233,23 @@ export async function analyzeClipAudio(
     .filter((c) => c.text.length > 0)
     .sort((a, b) => a.startSec - b.startSec);
 
-  return { highlights, captions };
+  let postCopy: PostCopy | null = null;
+  if (payload?.postCopy && typeof payload.postCopy === 'object') {
+    const caption = stripOuterQuotes(String(payload.postCopy.caption || '')).slice(
+      0,
+      APP_CONFIG.POST_COPY_MAX_CHARS
+    );
+    const hashtags = Array.isArray(payload.postCopy.hashtags)
+      ? payload.postCopy.hashtags
+          .map((t) => String(t).trim().replace(/\s+/g, ''))
+          .filter(Boolean)
+          .map((t) => (t.startsWith('#') ? t : `#${t}`))
+          .slice(0, APP_CONFIG.POST_COPY_HASHTAG_COUNT)
+      : [];
+    if (caption.length > 0 || hashtags.length > 0) {
+      postCopy = { caption, hashtags };
+    }
+  }
+
+  return { highlights, captions, postCopy };
 }

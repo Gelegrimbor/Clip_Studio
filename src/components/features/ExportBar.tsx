@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 interface ExportBarProps {
   status: ExportStatus;
   detectedFormat: ExportFormat;
+  aspectLabel: string;
   progress: number;
   exportedFileName: string | null;
   exportedSizeBytes: number | null;
@@ -19,6 +20,7 @@ interface ExportBarProps {
 export const ExportBar: React.FC<ExportBarProps> = ({
   status,
   detectedFormat,
+  aspectLabel,
   progress,
   exportedFileName,
   exportedSizeBytes,
@@ -32,7 +34,7 @@ export const ExportBar: React.FC<ExportBarProps> = ({
         {status === 'idle' && (
           <>
             <span className="cs-mono text-[length:var(--text-xs)] text-[var(--color-secondary)] bg-[var(--color-muted)] border border-[var(--color-border)] px-[var(--space-md)] py-[var(--space-xs)] rounded-[var(--radius-full)]">
-              {detectedFormat} • {STRINGS.exportBar.formatBadgePrefix}
+              {detectedFormat} • {aspectLabel}
             </span>
 
             <Button variant="primary" size="lg" onClick={onExport}>
@@ -49,7 +51,7 @@ export const ExportBar: React.FC<ExportBarProps> = ({
                   {STRINGS.exportBar.exportingPrefix} {progress}%
                 </span>
                 <span className="cs-mono text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-                  {detectedFormat} • {STRINGS.exportBar.formatBadgePrefix}
+                  {detectedFormat} • {aspectLabel}
                 </span>
               </div>
               <div className="w-full h-[var(--progress-height)] rounded-[var(--radius-full)] bg-[var(--color-muted)] overflow-hidden">

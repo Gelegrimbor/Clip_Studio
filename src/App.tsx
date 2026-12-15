@@ -8,6 +8,7 @@ import { STRINGS } from './content/strings.en';
 import { useBeforeUnload } from './hooks/useBeforeUnload';
 import { useBrowserSupport } from './hooks/useBrowserSupport';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import { analyzeClipAudio } from './lib/audio';
 import { sliceCaptionsForTrim } from './lib/captions';
@@ -23,11 +24,15 @@ import { NotFoundPage } from './pages/NotFound';
 import { UnsupportedPage } from './pages/Unsupported';
 import { UploadPage } from './pages/Upload';
 import type {
+  AspectRatioId,
   BrandId,
   CaptionLine,
+  CaptionStyleId,
   ExportStatus,
   FramingSettings,
   HighlightSuggestion,
+  HookAnimationId,
+  PostCopy,
   SessionExport,
   VideoAsset,
 } from './types';
@@ -69,6 +74,7 @@ class GlobalErrorBoundary extends React.Component<
 export default function App() {
   const browserSupport = useBrowserSupport();
   const isOnline = useOnlineStatus();
+  const { theme, toggleTheme } = useTheme();
   const { toasts, showToast, dismissToast } = useToast();
 
   const [currentPath, setCurrentPath] = useState<string>(
@@ -84,6 +90,7 @@ export default function App() {
   const [highlights, setHighlights] = useState<HighlightSuggestion[]>([]);
   const [selectedHighlightId, setSelectedHighlightId] = useState<string | null>(null);
   const [sourceAiCaptions, setSourceAiCaptions] = useState<CaptionLine[]>([]);
+  const [postCopy, setPostCopy] = useState<PostCopy | null>(null);
   const [analyzedAssetId, setAnalyzedAssetId] = useState<string | null>(null);
   const [analyzeLoading, setAnalyzeLoading] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
@@ -93,10 +100,25 @@ export default function App() {
     trimEndSec: APP_CONFIG.DEFAULT_TRIM_DURATION_SEC,
     cropOffset: APP_CONFIG.CROP_OFFSET_DEFAULT,
     zoom: APP_CONFIG.ZOOM_DEFAULT,
+    backgroundBlur: APP_CONFIG.BACKGROUND_BLUR_PX,
+    backgroundDim: APP_CONFIG.BACKGROUND_DIM_DEFAULT,
     audioBoostDb: APP_CONFIG.GAIN_DB_DEFAULT,
+    motionPreset: APP_CONFIG.DEFAULT_MOTION_PRESET,
   });
   const [hookText, setHookText] = useState('');
+  const [hookAnimation, setHookAnimation] = useState<HookAnimationId>(
+    APP_CONFIG.DEFAULT_HOOK_ANIMATION
+  );
   const [captions, setCaptions] = useState<CaptionLine[]>([]);
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyleId>(
+    APP_CONFIG.DEFAULT_CAPTION_STYLE
+  );
+  const [showProgressBar, setShowProgressBar] = useState<boolean>(
+    APP_CONFIG.DEFAULT_SHOW_PROGRESS_BAR
+  );
+  const [aspectRatio, setAspectRatio] = useState<AspectRatioId>(
+    APP_CONFIG.DEFAULT_ASPECT_RATIO
+  );
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
   const [sessionExports, setSessionExports] = useState<SessionExport[]>([]);
 
@@ -109,6 +131,8 @@ export default function App() {
       captions.length > 0 ||
       framing.cropOffset !== APP_CONFIG.CROP_OFFSET_DEFAULT ||
       framing.zoom !== APP_CONFIG.ZOOM_DEFAULT ||
+      framing.backgroundBlur !== APP_CONFIG.BACKGROUND_BLUR_PX ||
+      framing.backgroundDim !== APP_CONFIG.BACKGROUND_DIM_DEFAULT ||
       framing.audioBoostDb !== APP_CONFIG.GAIN_DB_DEFAULT ||
       exportStatus === 'exporting');
 
@@ -167,6 +191,7 @@ export default function App() {
         setHighlights(result.highlights);
         setSelectedHighlightId(result.highlights[0]?.id ?? null);
         setSourceAiCaptions(result.captions);
+        setPostCopy(result.postCopy);
         setAnalyzedAssetId(targetAsset.id);
       } catch (err) {
         if ((err as DOMException)?.name === 'AbortError') return;
@@ -212,6 +237,7 @@ export default function App() {
     setHighlights([]);
     setSelectedHighlightId(null);
     setSourceAiCaptions([]);
+    setPostCopy(null);
     setAnalyzedAssetId(null);
     setAnalyzeLoading(false);
     setAnalyzeError(null);
@@ -220,10 +246,17 @@ export default function App() {
       trimEndSec: Math.min(loaded.durationSec, APP_CONFIG.DEFAULT_TRIM_DURATION_SEC),
       cropOffset: APP_CONFIG.CROP_OFFSET_DEFAULT,
       zoom: APP_CONFIG.ZOOM_DEFAULT,
+      backgroundBlur: APP_CONFIG.BACKGROUND_BLUR_PX,
+      backgroundDim: APP_CONFIG.BACKGROUND_DIM_DEFAULT,
       audioBoostDb: APP_CONFIG.GAIN_DB_DEFAULT,
+      motionPreset: APP_CONFIG.DEFAULT_MOTION_PRESET,
     });
     setHookText('');
+    setHookAnimation(APP_CONFIG.DEFAULT_HOOK_ANIMATION);
     setCaptions([]);
+    setCaptionStyle(APP_CONFIG.DEFAULT_CAPTION_STYLE);
+    setShowProgressBar(APP_CONFIG.DEFAULT_SHOW_PROGRESS_BAR);
+    setAspectRatio(APP_CONFIG.DEFAULT_ASPECT_RATIO);
     setExportStatus('idle');
   };
 
@@ -348,6 +381,8 @@ export default function App() {
           hasAsset={Boolean(asset)}
           isOnline={isOnline}
           brand={brand}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onBrandChange={handleBrandChange}
           onNavigate={navigate}
         >
@@ -399,13 +434,23 @@ export default function App() {
                   asset={asset}
                   framing={framing}
                   hookText={hookText}
+                  hookAnimation={hookAnimation}
                   captions={captions}
+                  captionStyle={captionStyle}
+                  showProgressBar={showProgressBar}
+                  aspectRatio={aspectRatio}
+                  postCopy={postCopy}
                   hasSourceAiCaptions={sourceAiCaptions.length > 0}
                   brand={brand}
                   exportStatus={exportStatus}
                   onChangeFraming={setFraming}
                   onChangeHookText={setHookText}
+                  onChangeHookAnimation={setHookAnimation}
                   onChangeCaptions={setCaptions}
+                  onChangeCaptionStyle={setCaptionStyle}
+                  onChangeShowProgressBar={setShowProgressBar}
+                  onChangeAspectRatio={setAspectRatio}
+                  onChangePostCopy={setPostCopy}
                   onSyncAiCaptions={handleSyncAiCaptions}
                   onChangeBrand={handleBrandChange}
                   onChangeExportStatus={setExportStatus}

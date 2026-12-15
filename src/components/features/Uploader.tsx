@@ -344,13 +344,13 @@ export const Uploader: React.FC<UploaderProps> = ({
       >
         {previewItem && (
           <div className="flex flex-col gap-[var(--space-md)]">
-            <div className="rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-canvas-bg)] border border-[var(--color-border)] aspect-[9/16] max-h-[var(--fullscreen-landscape-max-h)] mx-auto w-full">
+            <div className="rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-canvas-bg)] border border-[var(--color-border)] max-h-[var(--fullscreen-landscape-max-h)] mx-auto w-full flex items-center justify-center">
               <video
                 src={previewItem.blobUrl}
                 controls
                 autoPlay
                 playsInline
-                className="w-full h-full object-contain"
+                className="w-full max-h-[var(--fullscreen-landscape-max-h)] object-contain"
               />
             </div>
             <div className="flex items-center justify-between gap-[var(--space-sm)]">

@@ -18,7 +18,7 @@ export const BRAND_PRESETS: Record<BrandId, BrandPreset> = {
     name: 'None',
     tagline: 'No station overlay or end card',
     watermarkText: '',
-    accentColorVar: '--color-secondary',
+    accentColorVar: '--color-canvas-accent',
     hookTintVar: '',
     badgeColorVar: '--color-primary',
     onBadgeColorVar: '--color-on-primary',

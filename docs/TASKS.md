@@ -36,3 +36,13 @@
 - [x] Apply brand preset accent colour for captions & hook backdrop tint and corner logo watermark
 - [x] Render 2s branded end card with logo + `"Listen now"` at the end of exported video
 - [x] Final end-to-end verification across all breakpoints and `DESIGN.md` pre-delivery checklist
+
+## Phase 4: Polish Features
+- [x] Add caption style presets (`/src/config/captionStyles.config.ts`: `Bold Pop`, `Karaoke`, `Minimal`, `Boxed`) with visual chips picker and word pop-in scale animation (respects `prefers-reduced-motion` in UI; export always animates)
+- [x] Add motion presets (`/src/config/motionPresets.config.ts`: `None`, `Slow push-in`, `Punch-in`, `Drift`) layered over user crop/zoom in Framing panel and canvas export
+- [x] Add hook intro animations (`None`, `Slide down`, `Pop`) over first `0.6s` in Hook tab, preview, and export
+- [x] Add bottom progress bar overlay toggle (default on) in brand accent colour in preview and export
+- [x] Add export aspect sizes (`9:16` `1080×1920`, `1:1` `1080×1080`, `4:5` `1080×1350`) in `app.config.ts` with proportional canvas layout scaling
+- [x] Extend `POST /api/analyze` schema with `postCopy` (`caption` ≤ 150 chars + 5 `hashtags`) and render editable `Post copy` card in Editor with Copy buttons and manual empty state; document in `/docs/ARCHITECTURE.md`
+- [x] Add dark/light theme toggle in header with `[data-theme="light"]` token overrides in `tokens.css` (canvas stays dark), `localStorage` persistence (`try/catch`), `prefers-color-scheme` default, and ≥ 4.5:1 contrast check
+- [x] Verify `DESIGN.md` pre-delivery checklist for both dark and light themes

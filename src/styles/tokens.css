@@ -27,8 +27,10 @@
   /* Canvas overlay tokens */
   --color-canvas-bg: #0B0A10;
   --color-canvas-text: #FFFFFF;
+  --color-canvas-accent: #C4B5FD;
   --color-canvas-outline: #000000;
   --color-canvas-scrim: rgba(0, 0, 0, 0.45);
+  --color-canvas-box: rgba(11, 10, 16, 0.68);
 
   /* Brand preset accent tokens */
   --brand-lepak-accent: #C4B5FD;
@@ -137,4 +139,34 @@
     --duration-base: 0ms;
     --duration-slow: 0ms;
   }
+}
+
+/* Light theme overrides (canvas/video preview stays dark) */
+[data-theme='light'] {
+  --color-primary: #6D28D9;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #5B21B6;
+  --color-on-secondary: #FFFFFF;
+  --color-accent: #6D28D9;
+  --color-on-accent: #FFFFFF;
+  --color-background: #F4F3F8;
+  --color-foreground: #14121B;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #14121B;
+  --color-muted: #E8E6F0;
+  --color-muted-foreground: #525060;
+  --color-border: rgba(20, 18, 27, 0.12);
+  --color-border-strong: rgba(20, 18, 27, 0.24);
+  --color-destructive: #B91C1C;
+  --color-on-destructive: #FFFFFF;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-ring: #6D28D9;
+  --color-overlay: rgba(19, 17, 24, 0.65);
+
+  --shadow-sm: 0 1px 2px rgba(20, 18, 27, 0.08);
+  --shadow-md: 0 4px 10px rgba(20, 18, 27, 0.10);
+  --shadow-lg: 0 10px 24px rgba(20, 18, 27, 0.14);
+  --shadow-xl: 0 20px 44px rgba(20, 18, 27, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(109, 40, 217, 0.35);
 }

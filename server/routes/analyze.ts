@@ -57,8 +57,19 @@ const RESPONSE_SCHEMA = {
         required: ['start', 'end', 'text'],
       },
     },
+    postCopy: {
+      type: Type.OBJECT,
+      properties: {
+        caption: { type: Type.STRING },
+        hashtags: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+      },
+      required: ['caption', 'hashtags'],
+    },
   },
-  required: ['highlights', 'captions'],
+  required: ['highlights', 'captions', 'postCopy'],
 };
 
 function isTransientUpstreamError(err: unknown): boolean {
@@ -121,7 +132,10 @@ analyzeRouter.post(
 2) "captions": verbatim timed captions across the clip preserving Bahasa Malaysia and English code-switching exactly as spoken.
    - ${APP_CONFIG.CAPTION_WORDS_PER_LINE_MIN} to ${APP_CONFIG.CAPTION_WORDS_PER_LINE_MAX} words per line.
    - "start" and "end": timestamps in seconds from 0 to ${approxDurationSec}.
-   - "text": verbatim caption line with no surrounding quotation marks (return [] if there is no speech).`;
+   - "text": verbatim caption line with no surrounding quotation marks (return [] if there is no speech).
+3) "postCopy": social post metadata for sharing this short clip:
+   - "caption": 1 engaging social post caption (maximum ${APP_CONFIG.POST_COPY_MAX_CHARS} characters, matching the speaker's Bahasa Malaysia / English mix, with no surrounding quotation marks).
+   - "hashtags": array of ${APP_CONFIG.POST_COPY_HASHTAG_COUNT} relevant hashtags, each starting with "#".`;
 
       const contents = {
         parts: [
@@ -254,11 +268,34 @@ analyzeRouter.post(
       const parsed = JSON.parse(rawText) as {
         highlights?: unknown[];
         captions?: unknown[];
+        postCopy?: { caption?: unknown; hashtags?: unknown[] } | null;
       };
+
+      let normalizedPostCopy: { caption: string; hashtags: string[] } | null = null;
+      if (parsed.postCopy && typeof parsed.postCopy === 'object') {
+        const rawCap = String(parsed.postCopy.caption ?? '')
+          .trim()
+          .replace(/^["'“”]+|["'“”]+$/g, '')
+          .slice(0, APP_CONFIG.POST_COPY_MAX_CHARS);
+        const rawTags = Array.isArray(parsed.postCopy.hashtags)
+          ? parsed.postCopy.hashtags
+              .map((t) => String(t).trim().replace(/\s+/g, ''))
+              .filter(Boolean)
+              .map((t) => (t.startsWith('#') ? t : `#${t}`))
+              .slice(0, APP_CONFIG.POST_COPY_HASHTAG_COUNT)
+          : [];
+        if (rawCap || rawTags.length > 0) {
+          normalizedPostCopy = {
+            caption: rawCap,
+            hashtags: rawTags,
+          };
+        }
+      }
 
       res.json({
         highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
         captions: Array.isArray(parsed.captions) ? parsed.captions : [],
+        postCopy: normalizedPostCopy,
       });
     } catch (err) {
       if (err instanceof ApiError) {

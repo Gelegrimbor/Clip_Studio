@@ -1,3 +1,29 @@
+import type {
+  AspectRatioId,
+  CaptionStyleId,
+  HookAnimationId,
+  MotionPresetId,
+} from '../types';
+
+export interface AspectPreset {
+  id: AspectRatioId;
+  label: string;
+  width: number;
+  height: number;
+}
+
+export const ASPECT_PRESETS: Record<AspectRatioId, AspectPreset> = {
+  '9:16': { id: '9:16', label: '9:16', width: 1080, height: 1920 },
+  '1:1': { id: '1:1', label: '1:1', width: 1080, height: 1080 },
+  '4:5': { id: '4:5', label: '4:5', width: 1080, height: 1350 },
+};
+
+export const ASPECT_PRESET_LIST: AspectPreset[] = [
+  ASPECT_PRESETS['9:16'],
+  ASPECT_PRESETS['1:1'],
+  ASPECT_PRESETS['4:5'],
+];
+
 export const APP_CONFIG = {
   // Upload constraints
   MAX_UPLOAD_DURATION_SEC: 300, // 5 minutes
@@ -46,6 +72,13 @@ export const APP_CONFIG = {
 
   // Canvas visual rendering parameters
   BACKGROUND_BLUR_PX: 28,
+  BACKGROUND_BLUR_MIN_PX: 0,
+  BACKGROUND_BLUR_MAX_PX: 48,
+  BACKGROUND_BLUR_STEP_PX: 2,
+  BACKGROUND_DIM_DEFAULT: 45,
+  BACKGROUND_DIM_MIN: 0,
+  BACKGROUND_DIM_MAX: 90,
+  BACKGROUND_DIM_STEP: 5,
   BACKGROUND_DARKEN_ALPHA: 0.55,
   HOOK_MAX_LINES: 2,
   HOOK_MAX_FONT_PX: 64,
@@ -64,6 +97,16 @@ export const APP_CONFIG = {
   CAPTION_NUDGE_SMALL_SEC: 0.5,
   CAPTION_NUDGE_LARGE_SEC: 1,
   CAPTION_DEFAULT_LINE_DURATION_SEC: 4,
+  CAPTION_WORD_POP_DURATION_SEC: 0.18,
+  CAPTION_WORD_POP_PEAK_SCALE: 1.08,
+
+  // Phase 4 defaults
+  DEFAULT_ASPECT_RATIO: '9:16' as AspectRatioId,
+  DEFAULT_CAPTION_STYLE: 'bold-pop' as CaptionStyleId,
+  DEFAULT_MOTION_PRESET: 'none' as MotionPresetId,
+  DEFAULT_HOOK_ANIMATION: 'none' as HookAnimationId,
+  DEFAULT_SHOW_PROGRESS_BAR: true,
+  PROGRESS_BAR_HEIGHT_RATIO: 0.008,
 
   // Branding end card
   END_CARD_DURATION_SEC: 2,
@@ -78,6 +121,8 @@ export const APP_CONFIG = {
   HOOK_MAX_WORDS: 8,
   CAPTION_WORDS_PER_LINE_MIN: 2,
   CAPTION_WORDS_PER_LINE_MAX: 5,
+  POST_COPY_MAX_CHARS: 150,
+  POST_COPY_HASHTAG_COUNT: 5,
 
   // Server audio upload constraints
   WAV_SAMPLE_RATE_HZ: 16000,
@@ -89,4 +134,5 @@ export const APP_CONFIG = {
   // UI timings & player controls
   TOAST_AUTO_DISMISS_MS: 4000,
   PLAYER_SEEK_STEP_SEC: 5,
+  THEME_STORAGE_KEY: 'clip-studio-theme',
 } as const;

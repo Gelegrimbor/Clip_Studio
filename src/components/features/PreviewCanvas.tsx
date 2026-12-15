@@ -10,12 +10,20 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { APP_CONFIG } from '../../config/app.config';
+import { APP_CONFIG, ASPECT_PRESETS } from '../../config/app.config';
 import { STRINGS } from '../../content/strings.en';
 import { createAudioProcessingChain, dbToLinearGain } from '../../lib/audio';
 import { formatTimecode } from '../../lib/format';
 import { drawBrandEndCard, drawVerticalFrame } from '../../lib/video';
-import type { BrandId, CaptionLine, FramingSettings, VideoAsset } from '../../types';
+import type {
+  AspectRatioId,
+  BrandId,
+  CaptionLine,
+  CaptionStyleId,
+  FramingSettings,
+  HookAnimationId,
+  VideoAsset,
+} from '../../types';
 import { TimelineScrubber } from '../ui/TimelineScrubber';
 
 export interface PreviewSeekRequest {
@@ -27,7 +35,11 @@ interface PreviewCanvasProps {
   asset: VideoAsset;
   framing: FramingSettings;
   hookText: string;
+  hookAnimation: HookAnimationId;
   captions: CaptionLine[];
+  captionStyle: CaptionStyleId;
+  showProgressBar: boolean;
+  aspectRatio: AspectRatioId;
   brand: BrandId;
   watermarkImg: HTMLImageElement | null;
   previewEndCard?: boolean;
@@ -36,11 +48,21 @@ interface PreviewCanvasProps {
   onRelativeTimeChange?: (relativeSec: number) => void;
 }
 
+const ASPECT_CONTAINER_CLASS: Record<AspectRatioId, string> = {
+  '9:16': 'aspect-[9/16]',
+  '1:1': 'aspect-square',
+  '4:5': 'aspect-[4/5]',
+};
+
 export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   asset,
   framing,
   hookText,
+  hookAnimation,
   captions,
+  captionStyle,
+  showProgressBar,
+  aspectRatio,
   brand,
   watermarkImg,
   previewEndCard = false,
@@ -68,7 +90,10 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
 
   const framingRef = useRef(framing);
   const hookRef = useRef(hookText);
+  const hookAnimRef = useRef(hookAnimation);
   const captionsRef = useRef(captions);
+  const captionStyleRef = useRef(captionStyle);
+  const showProgressBarRef = useRef(showProgressBar);
   const brandRef = useRef(brand);
   const watermarkRef = useRef(watermarkImg);
   const previewEndCardRef = useRef(previewEndCard);
@@ -76,11 +101,17 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
 
   framingRef.current = framing;
   hookRef.current = hookText;
+  hookAnimRef.current = hookAnimation;
   captionsRef.current = captions;
+  captionStyleRef.current = captionStyle;
+  showProgressBarRef.current = showProgressBar;
   brandRef.current = brand;
   watermarkRef.current = watermarkImg;
   previewEndCardRef.current = previewEndCard;
   timeCbRef.current = onRelativeTimeChange;
+
+  const aspectSpec = ASPECT_PRESETS[aspectRatio] ?? ASPECT_PRESETS['9:16'];
+  const aspectClass = ASPECT_CONTAINER_CLASS[aspectRatio] ?? ASPECT_CONTAINER_CLASS['9:16'];
 
   const clipDuration = Math.max(
     APP_CONFIG.MIN_TRIM_DURATION_SEC,
@@ -104,10 +135,14 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
       video,
       framing: framingRef.current,
       hookText: hookRef.current,
+      hookAnimation: hookAnimRef.current,
       captions: captionsRef.current,
+      captionStyle: captionStyleRef.current,
+      showProgressBar: showProgressBarRef.current,
       relativeSec: relSec,
       brand: brandRef.current,
       watermarkImg: watermarkRef.current,
+      isExport: false,
     });
   }, []);
 
@@ -170,12 +205,28 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   }, [
     framing,
     hookText,
+    hookAnimation,
     captions,
+    captionStyle,
+    showProgressBar,
+    aspectRatio,
     brand,
     watermarkImg,
     previewEndCard,
     drawCurrentFrame,
   ]);
+
+  // Ensure web fonts (Inter) trigger a canvas redraw once loaded
+  useEffect(() => {
+    if (typeof document === 'undefined' || !('fonts' in document)) return;
+    let active = true;
+    document.fonts.ready.then(() => {
+      if (active) drawCurrentFrame();
+    });
+    return () => {
+      active = false;
+    };
+  }, [drawCurrentFrame]);
 
   // Handle external seek requests (e.g., clicking a caption timestamp)
   useEffect(() => {
@@ -442,10 +493,10 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
       {isFullscreen && (
         <div className="w-full max-w-[var(--fullscreen-stage-max-w)] flex items-center justify-between gap-[var(--space-md)] shrink-0">
           <div className="min-w-0 flex flex-col">
-            <span className="text-[length:var(--text-sm)] font-[var(--weight-semibold)] text-[var(--color-foreground)] truncate">
+            <span className="text-[length:var(--text-sm)] font-[var(--weight-semibold)] text-[var(--color-canvas-text)] truncate">
               {asset.fileName}
             </span>
-            <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)] hidden sm:inline">
+            <span className="text-[length:var(--text-xs)] text-[var(--color-canvas-text)] opacity-75 hidden sm:inline">
               {STRINGS.editor.fullscreenShortcutsHint}
             </span>
           </div>
@@ -468,8 +519,8 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
         aria-label={STRINGS.editor.previewAria}
         className={
           isFullscreen
-            ? 'relative flex-1 min-h-0 h-full max-h-[var(--fullscreen-portrait-max-h)] aspect-[9/16] rounded-[var(--radius-xl)] bg-[var(--color-canvas-bg)] border-[length:var(--border-thick)] border-[var(--color-border-strong)] shadow-[var(--shadow-xl)] overflow-hidden cursor-pointer cs-focus-ring'
-            : 'relative w-full max-w-[var(--preview-frame-width-mobile)] lg:max-w-[var(--preview-frame-width)] aspect-[9/16] rounded-[var(--radius-xl)] bg-[var(--color-canvas-bg)] border-[length:var(--border-thick)] border-[var(--color-border-strong)] shadow-[var(--shadow-xl)] overflow-hidden cursor-pointer cs-focus-ring'
+            ? `relative flex-1 min-h-0 h-full max-h-[var(--fullscreen-portrait-max-h)] ${aspectClass} rounded-[var(--radius-xl)] bg-[var(--color-canvas-bg)] border-[length:var(--border-thick)] border-[var(--color-border-strong)] shadow-[var(--shadow-xl)] overflow-hidden cursor-pointer cs-focus-ring`
+            : `relative w-full max-w-[var(--preview-frame-width-mobile)] lg:max-w-[var(--preview-frame-width)] ${aspectClass} rounded-[var(--radius-xl)] bg-[var(--color-canvas-bg)] border-[length:var(--border-thick)] border-[var(--color-border-strong)] shadow-[var(--shadow-xl)] overflow-hidden cursor-pointer cs-focus-ring`
         }
       >
         <video
@@ -482,8 +533,8 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
         />
         <canvas
           ref={canvasRef}
-          width={APP_CONFIG.CANVAS_WIDTH}
-          height={APP_CONFIG.CANVAS_HEIGHT}
+          width={aspectSpec.width}
+          height={aspectSpec.height}
           className="w-full h-full block"
         />
 
@@ -572,7 +623,13 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
             </button>
           </div>
 
-          <span className="cs-mono text-[length:var(--text-xs)] text-[var(--color-secondary)] whitespace-nowrap">
+          <span
+            className={`cs-mono text-[length:var(--text-xs)] whitespace-nowrap ${
+              isFullscreen
+                ? 'text-[var(--color-canvas-accent)]'
+                : 'text-[var(--color-secondary)]'
+            }`}
+          >
             {formatTimecode(Math.floor(currentRelSec))} / {formatTimecode(clipDuration)}
           </span>
 

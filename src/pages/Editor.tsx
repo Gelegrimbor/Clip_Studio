@@ -3,6 +3,7 @@ import { ArrowLeft, Eye, Film, ImagePlus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CaptionEditor } from '../components/features/CaptionEditor';
 import { ExportBar } from '../components/features/ExportBar';
+import { PostCopyCard } from '../components/features/PostCopyCard';
 import {
   PreviewCanvas,
   type PreviewSeekRequest,
@@ -12,17 +13,29 @@ import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Input } from '../components/ui/Input';
 import { Slider } from '../components/ui/Slider';
-import { APP_CONFIG } from '../config/app.config';
+import {
+  APP_CONFIG,
+  ASPECT_PRESETS,
+  ASPECT_PRESET_LIST,
+} from '../config/app.config';
 import { BRAND_PRESETS, BRAND_PRESET_LIST } from '../config/branding.config';
+import {
+  HOOK_ANIMATION_LIST,
+  MOTION_PRESET_LIST,
+} from '../config/motionPresets.config';
 import { STRINGS } from '../content/strings.en';
 import { formatTimecode } from '../lib/format';
 import { detectSupportedExportCodec, exportVerticalVideo } from '../lib/video';
 import type {
+  AspectRatioId,
   BrandId,
   CaptionLine,
+  CaptionStyleId,
   ExportFormat,
   ExportStatus,
   FramingSettings,
+  HookAnimationId,
+  PostCopy,
   SessionExport,
   VideoAsset,
 } from '../types';
@@ -31,13 +44,23 @@ interface EditorPageProps {
   asset: VideoAsset | null;
   framing: FramingSettings;
   hookText: string;
+  hookAnimation: HookAnimationId;
   captions: CaptionLine[];
+  captionStyle: CaptionStyleId;
+  showProgressBar: boolean;
+  aspectRatio: AspectRatioId;
+  postCopy: PostCopy | null;
   hasSourceAiCaptions: boolean;
   brand: BrandId;
   exportStatus: ExportStatus;
   onChangeFraming: (next: FramingSettings) => void;
   onChangeHookText: (next: string) => void;
+  onChangeHookAnimation: (next: HookAnimationId) => void;
   onChangeCaptions: (next: CaptionLine[]) => void;
+  onChangeCaptionStyle: (next: CaptionStyleId) => void;
+  onChangeShowProgressBar: (next: boolean) => void;
+  onChangeAspectRatio: (next: AspectRatioId) => void;
+  onChangePostCopy: (next: PostCopy) => void;
   onSyncAiCaptions: () => void;
   onChangeBrand: (next: BrandId) => void;
   onChangeExportStatus: (status: ExportStatus) => void;
@@ -52,13 +75,23 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   asset,
   framing,
   hookText,
+  hookAnimation,
   captions,
+  captionStyle,
+  showProgressBar,
+  aspectRatio,
+  postCopy,
   hasSourceAiCaptions,
   brand,
   exportStatus,
   onChangeFraming,
   onChangeHookText,
+  onChangeHookAnimation,
   onChangeCaptions,
+  onChangeCaptionStyle,
+  onChangeShowProgressBar,
+  onChangeAspectRatio,
+  onChangePostCopy,
   onSyncAiCaptions,
   onChangeBrand,
   onChangeExportStatus,
@@ -195,7 +228,10 @@ export const EditorPage: React.FC<EditorPageProps> = ({
       trimEndSec: Math.min(asset.durationSec, APP_CONFIG.DEFAULT_TRIM_DURATION_SEC),
       cropOffset: APP_CONFIG.CROP_OFFSET_DEFAULT,
       zoom: APP_CONFIG.ZOOM_DEFAULT,
+      backgroundBlur: APP_CONFIG.BACKGROUND_BLUR_PX,
+      backgroundDim: APP_CONFIG.BACKGROUND_DIM_DEFAULT,
       audioBoostDb: APP_CONFIG.GAIN_DB_DEFAULT,
+      motionPreset: APP_CONFIG.DEFAULT_MOTION_PRESET,
     });
   };
 
@@ -240,7 +276,11 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         asset,
         framing,
         hookText,
+        hookAnimation,
         captions,
+        captionStyle,
+        showProgressBar,
+        aspectRatio,
         brand,
         watermarkImg,
         onProgress: setExportProgress,
@@ -297,6 +337,8 @@ export const EditorPage: React.FC<EditorPageProps> = ({
     asset.durationSec,
     framing.trimStartSec + APP_CONFIG.MAX_OUTPUT_DURATION_SEC
   );
+  const aspectSpec = ASPECT_PRESETS[aspectRatio] ?? ASPECT_PRESETS['9:16'];
+  const aspectBadgeText = `${aspectSpec.width}×${aspectSpec.height}`;
 
   return (
     <>
@@ -443,6 +485,106 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               />
 
               <Slider
+                label={STRINGS.editor.backgroundBlurLabel}
+                valueLabel={`${framing.backgroundBlur}px`}
+                hint={STRINGS.editor.backgroundBlurHint}
+                min={APP_CONFIG.BACKGROUND_BLUR_MIN_PX}
+                max={APP_CONFIG.BACKGROUND_BLUR_MAX_PX}
+                step={APP_CONFIG.BACKGROUND_BLUR_STEP_PX}
+                value={framing.backgroundBlur}
+                disabled={isLocked}
+                onChange={(e) => {
+                  markEdited();
+                  onChangeFraming({
+                    ...framing,
+                    backgroundBlur: Number(e.target.value),
+                  });
+                }}
+              />
+
+              <Slider
+                label={STRINGS.editor.backgroundDimLabel}
+                valueLabel={`${framing.backgroundDim}%`}
+                hint={STRINGS.editor.backgroundDimHint}
+                min={APP_CONFIG.BACKGROUND_DIM_MIN}
+                max={APP_CONFIG.BACKGROUND_DIM_MAX}
+                step={APP_CONFIG.BACKGROUND_DIM_STEP}
+                value={framing.backgroundDim}
+                disabled={isLocked}
+                onChange={(e) => {
+                  markEdited();
+                  onChangeFraming({
+                    ...framing,
+                    backgroundDim: Number(e.target.value),
+                  });
+                }}
+              />
+
+              <div className="flex flex-col gap-[var(--space-xs)]">
+                <span className="text-[length:var(--text-sm)] font-[var(--weight-semibold)]">
+                  {STRINGS.editor.aspectLabel}
+                </span>
+                <div className="grid grid-cols-3 gap-[var(--space-xs)]">
+                  {ASPECT_PRESET_LIST.map((preset) => {
+                    const selected = aspectRatio === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        disabled={isLocked}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          markEdited();
+                          onChangeAspectRatio(preset.id);
+                        }}
+                        className={`min-h-[var(--touch-target)] px-[var(--space-xs)] rounded-[var(--radius-md)] cs-mono text-[length:var(--text-xs)] font-[var(--weight-semibold)] transition-[border-color,background-color,color] duration-[var(--duration-fast)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed cs-focus-ring ${
+                          selected
+                            ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] border border-transparent'
+                            : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:border-[var(--color-ring)]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-[var(--space-xs)]">
+                <span className="text-[length:var(--text-sm)] font-[var(--weight-semibold)]">
+                  {STRINGS.editor.motionLabel}
+                </span>
+                <div className="grid grid-cols-2 gap-[var(--space-xs)]">
+                  {MOTION_PRESET_LIST.map((preset) => {
+                    const selected = framing.motionPreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        disabled={isLocked}
+                        title={preset.description}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          markEdited();
+                          onChangeFraming({
+                            ...framing,
+                            motionPreset: preset.id,
+                          });
+                        }}
+                        className={`min-h-[var(--touch-target)] px-[var(--space-sm)] rounded-[var(--radius-md)] text-[length:var(--text-xs)] font-[var(--weight-semibold)] transition-[border-color,background-color,color] duration-[var(--duration-fast)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed cs-focus-ring ${
+                          selected
+                            ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] border border-transparent'
+                            : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:border-[var(--color-ring)]'
+                        }`}
+                      >
+                        {preset.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Slider
                 label={STRINGS.editor.audioBoostLabel}
                 valueLabel={`+${framing.audioBoostDb} dB`}
                 hint={STRINGS.editor.audioBoostHint}
@@ -459,6 +601,38 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                   });
                 }}
               />
+
+              <div className="flex items-center justify-between gap-[var(--space-sm)] pt-[var(--space-xs)] border-t border-[var(--color-border)]">
+                <div className="flex flex-col">
+                  <span
+                    id="progress-bar-toggle-label"
+                    className="text-[length:var(--text-sm)] font-[var(--weight-semibold)] text-[var(--color-foreground)]"
+                  >
+                    {STRINGS.editor.progressBarLabel}
+                  </span>
+                  <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+                    {STRINGS.editor.progressBarHint}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showProgressBar}
+                  aria-labelledby="progress-bar-toggle-label"
+                  disabled={isLocked}
+                  onClick={() => {
+                    markEdited();
+                    onChangeShowProgressBar(!showProgressBar);
+                  }}
+                  className={`relative inline-flex items-center w-[var(--touch-target-lg)] h-[var(--space-lg)] rounded-[var(--radius-full)] border transition-colors duration-[var(--duration-fast)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed cs-focus-ring shrink-0 ${
+                    showProgressBar
+                      ? 'bg-[var(--color-primary)] border-transparent justify-end'
+                      : 'bg-[var(--color-muted)] border-[var(--color-border-strong)] justify-start'
+                  }`}
+                >
+                  <span className="w-[var(--slider-thumb-size)] h-[var(--slider-thumb-size)] mx-[var(--space-2xs)] rounded-[var(--radius-full)] bg-[var(--color-on-primary)] shadow-[var(--shadow-sm)]" />
+                </button>
+              </div>
             </Card>
           </section>
 
@@ -471,7 +645,11 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               asset={asset}
               framing={framing}
               hookText={hookText}
+              hookAnimation={hookAnimation}
               captions={captions}
+              captionStyle={captionStyle}
+              showProgressBar={showProgressBar}
+              aspectRatio={aspectRatio}
               brand={brand}
               watermarkImg={watermarkImg}
               previewEndCard={previewEndCard}
@@ -481,10 +659,10 @@ export const EditorPage: React.FC<EditorPageProps> = ({
             />
           </section>
 
-          {/* Tabs: order-2 on mobile (<1024px), order-3 on desktop */}
+          {/* Tabs + Post Copy: order-2 on mobile (<1024px), order-3 on desktop */}
           <section
             aria-label={STRINGS.editor.inspectorAria}
-            className="order-2 lg:order-3 lg:col-span-4"
+            className="order-2 lg:order-3 lg:col-span-4 flex flex-col gap-[var(--space-md)]"
           >
             <Card className="flex flex-col gap-[var(--space-md)]">
               <div
@@ -533,6 +711,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                   >
                     <CaptionEditor
                       captions={captions}
+                      captionStyle={captionStyle}
                       currentRelativeSec={currentRelativeSec}
                       clipDurationSec={clipDuration}
                       hasSourceAiCaptions={hasSourceAiCaptions}
@@ -540,6 +719,10 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                       onChangeCaptions={(next) => {
                         markEdited();
                         onChangeCaptions(next);
+                      }}
+                      onChangeCaptionStyle={(style) => {
+                        markEdited();
+                        onChangeCaptionStyle(style);
                       }}
                       onSyncAiCaptions={() => {
                         markEdited();
@@ -561,29 +744,63 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-col gap-[var(--space-sm)]"
+                    className="flex flex-col gap-[var(--space-md)]"
                   >
-                    <label
-                      htmlFor="hook-text-input"
-                      className="text-[length:var(--text-sm)] font-[var(--weight-semibold)]"
-                    >
-                      {STRINGS.editor.hookLabel}
-                    </label>
-                    <textarea
-                      id="hook-text-input"
-                      rows={3}
-                      disabled={isLocked}
-                      placeholder={STRINGS.editor.hookPlaceholder}
-                      value={hookText}
-                      onChange={(e) => {
-                        markEdited();
-                        onChangeHookText(e.target.value);
-                      }}
-                      className="w-full p-[var(--space-md)] bg-[var(--color-muted)] text-[var(--color-foreground)] text-[length:var(--text-base)] rounded-[var(--radius-md)] border border-[var(--color-border)] focus:border-[var(--color-ring)] cs-focus-ring resize-none disabled:opacity-50"
-                    />
-                    <p className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-                      {STRINGS.editor.hookHint}
-                    </p>
+                    <div className="flex flex-col gap-[var(--space-sm)]">
+                      <label
+                        htmlFor="hook-text-input"
+                        className="text-[length:var(--text-sm)] font-[var(--weight-semibold)]"
+                      >
+                        {STRINGS.editor.hookLabel}
+                      </label>
+                      <textarea
+                        id="hook-text-input"
+                        rows={3}
+                        disabled={isLocked}
+                        placeholder={STRINGS.editor.hookPlaceholder}
+                        value={hookText}
+                        onChange={(e) => {
+                          markEdited();
+                          onChangeHookText(e.target.value);
+                        }}
+                        className="w-full p-[var(--space-md)] bg-[var(--color-muted)] text-[var(--color-foreground)] text-[length:var(--text-base)] rounded-[var(--radius-md)] border border-[var(--color-border)] focus:border-[var(--color-ring)] cs-focus-ring resize-none disabled:opacity-50"
+                      />
+                      <p className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+                        {STRINGS.editor.hookHint}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-[var(--space-xs)] pt-[var(--space-sm)] border-t border-[var(--color-border)]">
+                      <span className="text-[length:var(--text-sm)] font-[var(--weight-semibold)]">
+                        {STRINGS.editor.hookAnimLabel}
+                      </span>
+                      <div className="grid grid-cols-3 gap-[var(--space-xs)]">
+                        {HOOK_ANIMATION_LIST.map((anim) => {
+                          const selected = hookAnimation === anim.id;
+                          return (
+                            <button
+                              key={anim.id}
+                              type="button"
+                              disabled={isLocked}
+                              aria-pressed={selected}
+                              onClick={() => {
+                                markEdited();
+                                onChangeHookAnimation(anim.id);
+                                setPreviewEndCard(false);
+                                setSeekRequest({ sec: 0, seq: Date.now() });
+                              }}
+                              className={`min-h-[var(--touch-target)] px-[var(--space-xs)] rounded-[var(--radius-md)] text-[length:var(--text-xs)] font-[var(--weight-semibold)] transition-[border-color,background-color,color] duration-[var(--duration-fast)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed cs-focus-ring ${
+                                selected
+                                  ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)] border border-transparent'
+                                  : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:border-[var(--color-ring)]'
+                              }`}
+                            >
+                              {anim.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </motion.div>
                 )}
 
@@ -748,6 +965,13 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                 )}
               </AnimatePresence>
             </Card>
+
+            <PostCopyCard
+              postCopy={postCopy}
+              disabled={isLocked}
+              onChange={onChangePostCopy}
+              onCopied={(msg) => onToast('info', msg)}
+            />
           </section>
         </div>
       </main>
@@ -755,6 +979,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
       <ExportBar
         status={exportStatus}
         detectedFormat={exportedResult?.format ?? codecInfo.format}
+        aspectLabel={aspectBadgeText}
         progress={exportProgress}
         exportedFileName={exportedResult?.fileName ?? null}
         exportedSizeBytes={exportedResult?.sizeBytes ?? null}

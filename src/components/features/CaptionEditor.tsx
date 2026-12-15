@@ -2,20 +2,23 @@ import React, { useEffect, useRef } from 'react';
 import { Captions, Plus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { APP_CONFIG } from '../../config/app.config';
+import { CAPTION_STYLE_LIST } from '../../config/captionStyles.config';
 import { STRINGS } from '../../content/strings.en';
 import { nudgeCaptionTimestamps } from '../../lib/captions';
 import { formatTimecode } from '../../lib/format';
-import type { CaptionLine } from '../../types';
+import type { CaptionLine, CaptionStyleId } from '../../types';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 
 interface CaptionEditorProps {
   captions: CaptionLine[];
+  captionStyle: CaptionStyleId;
   currentRelativeSec: number;
   clipDurationSec: number;
   hasSourceAiCaptions: boolean;
   disabled?: boolean;
   onChangeCaptions: (next: CaptionLine[]) => void;
+  onChangeCaptionStyle: (style: CaptionStyleId) => void;
   onSyncAiCaptions?: () => void;
   onSeekTo?: (relativeSec: number) => void;
 }
@@ -52,11 +55,13 @@ const AutoGrowTextarea: React.FC<{
 
 export const CaptionEditor: React.FC<CaptionEditorProps> = ({
   captions,
+  captionStyle,
   currentRelativeSec,
   clipDurationSec,
   hasSourceAiCaptions,
   disabled = false,
   onChangeCaptions,
+  onChangeCaptionStyle,
   onSyncAiCaptions,
   onSeekTo,
 }) => {
@@ -97,51 +102,116 @@ export const CaptionEditor: React.FC<CaptionEditorProps> = ({
     onChangeCaptions(nudgeCaptionTimestamps(captions, deltaSec));
   };
 
+  const renderStylePicker = () => (
+    <div className="flex flex-col gap-[var(--space-xs)]">
+      <span className="text-[length:var(--text-xs)] font-[var(--weight-semibold)] text-[var(--color-muted-foreground)]">
+        {STRINGS.editor.captions.styleLabel}
+      </span>
+      <div className="grid grid-cols-2 gap-[var(--space-xs)]">
+        {CAPTION_STYLE_LIST.map((preset) => {
+          const isSelected = captionStyle === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              disabled={disabled}
+              aria-pressed={isSelected}
+              onClick={() => onChangeCaptionStyle(preset.id)}
+              className={`flex flex-col gap-[var(--space-xs)] p-[var(--space-xs)] rounded-[var(--radius-md)] bg-[var(--color-muted)] text-left transition-[border-color,background-color] duration-[var(--duration-fast)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed cs-focus-ring ${
+                isSelected
+                  ? 'border-[length:var(--border-thick)] border-[var(--color-ring)]'
+                  : 'border border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+              }`}
+            >
+              <div className="w-full py-[var(--space-xs)] px-[var(--space-sm)] rounded-[var(--radius-sm)] bg-[var(--color-canvas-bg)] flex items-center justify-center min-h-[var(--touch-target)]">
+                {preset.id === 'bold-pop' && (
+                  <span className="text-[length:var(--text-sm)] font-[var(--weight-bold)] text-[var(--color-canvas-accent)]">
+                    {STRINGS.editor.captions.stylePreviewWord1}{' '}
+                    {STRINGS.editor.captions.stylePreviewWord2}
+                  </span>
+                )}
+                {preset.id === 'karaoke' && (
+                  <span className="text-[length:var(--text-sm)] font-[var(--weight-bold)] flex items-center gap-[var(--space-xs)]">
+                    <span className="text-[var(--color-canvas-accent)]">
+                      {STRINGS.editor.captions.stylePreviewWord1}
+                    </span>
+                    <span className="text-[var(--color-canvas-text)]">
+                      {STRINGS.editor.captions.stylePreviewWord2}
+                    </span>
+                  </span>
+                )}
+                {preset.id === 'minimal' && (
+                  <span className="text-[length:var(--text-xs)] font-[var(--weight-medium)] text-[var(--color-canvas-text)] opacity-90">
+                    {STRINGS.editor.captions.stylePreviewWord1}{' '}
+                    {STRINGS.editor.captions.stylePreviewWord2}
+                  </span>
+                )}
+                {preset.id === 'boxed' && (
+                  <span className="text-[length:var(--text-xs)] font-[var(--weight-bold)] text-[var(--color-canvas-text)] bg-[var(--color-canvas-box)] border border-[var(--color-border)] px-[var(--space-sm)] py-[var(--space-2xs)] rounded-[var(--radius-sm)]">
+                    {STRINGS.editor.captions.stylePreviewWord1}{' '}
+                    {STRINGS.editor.captions.stylePreviewWord2}
+                  </span>
+                )}
+              </div>
+              <span className="text-[length:var(--text-xs)] font-[var(--weight-semibold)] text-[var(--color-foreground)] px-[var(--space-2xs)]">
+                {preset.name}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   if (captions.length === 0) {
     return (
-      <EmptyState
-        icon={
-          <Captions
-            className="w-[var(--icon-md)] h-[var(--icon-md)]"
-            aria-hidden="true"
-          />
-        }
-        title={STRINGS.editor.captions.emptyTitle}
-        description={STRINGS.editor.captions.emptyDescription}
-        action={
-          <div className="flex flex-wrap items-center justify-center gap-[var(--space-sm)]">
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={disabled}
-              onClick={handleAddLine}
-              icon={
-                <Plus
-                  className="w-[var(--icon-sm)] h-[var(--icon-sm)]"
-                  aria-hidden="true"
-                />
-              }
-            >
-              {STRINGS.editor.captions.addLine}
-            </Button>
-            {hasSourceAiCaptions && onSyncAiCaptions && (
+      <div className="flex flex-col gap-[var(--space-md)]">
+        {renderStylePicker()}
+        <EmptyState
+          icon={
+            <Captions
+              className="w-[var(--icon-md)] h-[var(--icon-md)]"
+              aria-hidden="true"
+            />
+          }
+          title={STRINGS.editor.captions.emptyTitle}
+          description={STRINGS.editor.captions.emptyDescription}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-[var(--space-sm)]">
               <Button
-                variant="secondary"
+                variant="primary"
                 size="sm"
                 disabled={disabled}
-                onClick={onSyncAiCaptions}
+                onClick={handleAddLine}
+                icon={
+                  <Plus
+                    className="w-[var(--icon-sm)] h-[var(--icon-sm)]"
+                    aria-hidden="true"
+                  />
+                }
               >
-                {STRINGS.editor.captions.syncFromAi}
+                {STRINGS.editor.captions.addLine}
               </Button>
-            )}
-          </div>
-        }
-      />
+              {hasSourceAiCaptions && onSyncAiCaptions && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={onSyncAiCaptions}
+                >
+                  {STRINGS.editor.captions.syncFromAi}
+                </Button>
+              )}
+            </div>
+          }
+        />
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-[var(--space-md)]">
+      {renderStylePicker()}
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)]">
         <span className="text-[length:var(--text-xs)] font-[var(--weight-medium)] text-[var(--color-muted-foreground)]">
           {STRINGS.editor.captions.nudgeLabel}
