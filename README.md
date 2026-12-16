@@ -7,7 +7,7 @@
 ### Turn a long podcast clip into a ready-to-post vertical video, in minutes.
 
 <!-- 🔗 Paste your published link below once it's live -->
-**[▶️ Try Clip Studio](#)** &nbsp;·&nbsp; [Who it's for](#-who-its-for) &nbsp;·&nbsp; [The problem](#-the-problem) &nbsp;·&nbsp; [How to use it](#-how-to-use-it) &nbsp;·&nbsp; [FAQ](#-faq)
+**[▶️ Try Clip Studio](https://clip-studio-jjs.ai.studio)** &nbsp;·&nbsp; [Who it's for](#-who-its-for) &nbsp;·&nbsp; [The problem](#-the-problem) &nbsp;·&nbsp; [How to use it](#-how-to-use-it) &nbsp;·&nbsp; [FAQ](#-faq)
 
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -99,7 +99,7 @@ Click **Export**. Leave the tab open while it records, which takes as long as th
 <details>
 <summary><b>Does it cost anything?</b></summary>
 <br/>
-No. It runs on Google's free AI tier. If the free AI limit runs out, the AI suggestions pause, but you can still edit and export manually.
+Free to use. The live demo runs on a small, capped AI budget with per-user limits. If the AI limit is reached, AI suggestions pause, but you can still edit and export manually.
 </details>
 
 <details>
