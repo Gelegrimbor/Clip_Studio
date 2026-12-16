@@ -14,6 +14,7 @@ const PORT = 3000;
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use('/api', healthRouter);
   app.use('/api', analyzeRouter);

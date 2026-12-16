@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { APP_CONFIG } from '../../src/config/app.config.ts';
 import { ApiError } from '../middleware/errorHandler.ts';
+import { rateLimitAnalyze } from '../middleware/rateLimitAnalyze.ts';
 import { validateWavRequest } from '../middleware/validateWav.ts';
 
 export const analyzeRouter = Router();
@@ -89,6 +90,7 @@ function isTransientUpstreamError(err: unknown): boolean {
 
 analyzeRouter.post(
   '/analyze',
+  rateLimitAnalyze,
   express.raw({
     type: ['audio/wav', 'audio/x-wav'],
     limit: APP_CONFIG.ANALYZE_MAX_WAV_BYTES,

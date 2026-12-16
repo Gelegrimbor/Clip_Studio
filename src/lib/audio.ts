@@ -181,6 +181,11 @@ export async function analyzeClipAudio(
     | null;
 
   if (!res.ok) {
+    if (payload?.error?.code === 'RATE_LIMITED') {
+      throw new Error(
+        payload.error.message || STRINGS.highlights.errors.rateLimited
+      );
+    }
     throw new Error(payload?.error?.message || STRINGS.highlights.errors.generic);
   }
 

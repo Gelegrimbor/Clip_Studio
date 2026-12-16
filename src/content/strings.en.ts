@@ -113,6 +113,8 @@ export const STRINGS = {
         'Extracted audio exceeds the 12 MB analysis limit. Continue with manual editing.',
       offline:
         'AI is unavailable right now – edit manually',
+      rateLimited:
+        'Too many AI requests – try again later or edit manually',
       generic: 'AI is unavailable right now – edit manually',
     },
   },

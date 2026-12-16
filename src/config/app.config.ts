@@ -124,12 +124,14 @@ export const APP_CONFIG = {
   POST_COPY_MAX_CHARS: 150,
   POST_COPY_HASHTAG_COUNT: 5,
 
-  // Server audio upload constraints
+  // Server audio upload & rate limit constraints
   WAV_SAMPLE_RATE_HZ: 16000,
   WAV_CHANNELS: 1,
   ANALYZE_MAX_WAV_BYTES: 12 * 1024 * 1024, // 12 MB
   ANALYZE_PRIMARY_TIMEOUT_MS: 10_000,
   ANALYZE_TIMEOUT_MS: 60_000,
+  ANALYZE_RATE_LIMIT_MAX_REQUESTS: 10,
+  ANALYZE_RATE_LIMIT_WINDOW_MS: 60 * 60 * 1000, // 1 hour
 
   // UI timings & player controls
   TOAST_AUTO_DISMISS_MS: 4000,

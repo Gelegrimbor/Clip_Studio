@@ -55,8 +55,13 @@ export const HighlightList: React.FC<HighlightListProps> = ({
   }
 
   if (error || (!isOnline && highlights.length === 0)) {
-    const detail =
-      error && error !== STRINGS.highlights.errorTitle
+    const isRateLimited = error === STRINGS.highlights.errors.rateLimited;
+    const title = isRateLimited
+      ? STRINGS.highlights.errors.rateLimited
+      : STRINGS.highlights.errorTitle;
+    const detail = isRateLimited
+      ? STRINGS.highlights.errorFallbackHint
+      : error && error !== STRINGS.highlights.errorTitle
         ? error
         : !isOnline
           ? STRINGS.highlights.offlineNotice
@@ -64,7 +69,7 @@ export const HighlightList: React.FC<HighlightListProps> = ({
 
     return (
       <ErrorState
-        title={STRINGS.highlights.errorTitle}
+        title={title}
         message={detail}
         onRetry={onRetry}
         secondaryAction={
