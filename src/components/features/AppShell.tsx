@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Clapperboard,
-  CloudOff,
   Loader2,
   Moon,
   Sun,
@@ -159,17 +158,11 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
 
           <div className="flex items-center gap-[var(--space-xs)] sm:gap-[var(--space-sm)] shrink-0">
-            {(cloudStatus === 'saving' ||
-              cloudStatus === 'saved' ||
-              cloudStatus === 'offline') && (
+            {(cloudStatus === 'saving' || cloudStatus === 'saved') && (
               <span
                 role="status"
                 aria-live="polite"
-                className={`inline-flex items-center gap-[var(--space-xs)] px-[var(--space-sm)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] border text-[length:var(--text-xs)] font-[var(--weight-medium)] whitespace-nowrap ${
-                  cloudStatus === 'offline'
-                    ? 'bg-[var(--color-muted)] border-[var(--color-border-strong)] text-[var(--color-warning)]'
-                    : 'bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-foreground)]'
-                }`}
+                className="inline-flex items-center gap-[var(--space-xs)] px-[var(--space-sm)] min-h-[var(--touch-target)] rounded-[var(--radius-full)] border text-[length:var(--text-xs)] font-[var(--weight-medium)] whitespace-nowrap bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-foreground)]"
               >
                 {cloudStatus === 'saving' && (
                   <Loader2
@@ -180,12 +173,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 {cloudStatus === 'saved' && (
                   <CheckCircle2
                     className="w-[var(--icon-sm)] h-[var(--icon-sm)] text-[var(--color-success)] shrink-0"
-                    aria-hidden="true"
-                  />
-                )}
-                {cloudStatus === 'offline' && (
-                  <CloudOff
-                    className="w-[var(--icon-sm)] h-[var(--icon-sm)] shrink-0"
                     aria-hidden="true"
                   />
                 )}
@@ -256,22 +243,6 @@ export const AppShell: React.FC<AppShellProps> = ({
               aria-hidden="true"
             />
             <span>{STRINGS.app.offlineBanner}</span>
-          </div>
-        </div>
-      )}
-
-      {isOnline && cloudStatus === 'unavailable' && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="bg-[var(--color-card)] border-b border-[var(--color-border)] px-[var(--space-md)] py-[var(--space-xs)]"
-        >
-          <div className="max-w-[var(--content-max)] mx-auto flex items-center justify-center gap-[var(--space-xs)] text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-            <CloudOff
-              className="w-[var(--icon-sm)] h-[var(--icon-sm)] shrink-0"
-              aria-hidden="true"
-            />
-            <span>{STRINGS.app.cloudStatus.unavailable}</span>
           </div>
         </div>
       )}

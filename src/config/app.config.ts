@@ -136,7 +136,9 @@ export const APP_CONFIG = {
   PLAYER_SEEK_STEP_SEC: 5,
   THEME_STORAGE_KEY: 'clip-studio-theme',
 
-  // Phase 5: Cloud sync & Firestore bounds
+  // Persistence & local storage
+  FIREBASE_ENABLED: false,
+  SAVE_MODE: 'local' as const,
   AUTOSAVE_DEBOUNCE_MS: 2000,
   CLOUD_LIST_LIMIT: 30,
   PROJECT_TITLE_MAX_CHARS: 160,

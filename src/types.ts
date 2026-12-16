@@ -53,12 +53,7 @@ export interface PostCopy {
   hashtags: string[];
 }
 
-export type CloudSaveStatus =
-  | 'idle'
-  | 'saving'
-  | 'saved'
-  | 'offline'
-  | 'unavailable';
+export type CloudSaveStatus = 'idle' | 'saving' | 'saved';
 
 export interface SavedProject {
   id: string;

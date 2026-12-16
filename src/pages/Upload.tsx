@@ -9,8 +9,6 @@ interface UploadPageProps {
   errorMessage: string | null;
   sessionExports: SessionExport[];
   savedProjects: SavedProject[];
-  projectsLoading: boolean;
-  cloudAvailable: boolean;
   onSelectFile: (file: File) => void;
   onUseSample: () => void;
   onClearError: () => void;

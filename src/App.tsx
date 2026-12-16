@@ -13,15 +13,13 @@ import { useToast } from './hooks/useToast';
 import { analyzeClipAudio } from './lib/audio';
 import { sliceCaptionsForTrim } from './lib/captions';
 import {
-  deleteUserProject,
-  fetchUserExports,
-  fetchUserProjects,
-  initAnonymousAuth,
-  recordUserExport,
-  saveUserProject,
-  type FirebaseAuthState,
+  deleteLocalProject,
+  loadLocalExports,
+  loadLocalProjects,
+  recordLocalExport,
+  saveLocalProject,
   type SaveProjectDraft,
-} from './lib/firebase';
+} from './lib/storage';
 import {
   loadVideoAssetFromUrl,
   probeSampleVideoExists,
@@ -133,24 +131,16 @@ export default function App() {
   );
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
   const [sessionExports, setSessionExports] = useState<SessionExport[]>([]);
+  const [persistedExports, setPersistedExports] = useState<SessionExport[]>([]);
 
-  const [authState, setAuthState] = useState<FirebaseAuthState>({
-    authReady: false,
-    available: false,
-    uid: null,
-    needsAnonymousConsoleEnable: false,
-  });
   const [savedProjects, setSavedProjects] = useState<SavedProject[]>([]);
-  const [projectsLoading, setProjectsLoading] = useState(false);
-  const [cloudExports, setCloudExports] = useState<SessionExport[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [saveOpStatus, setSaveOpStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveOpStatus, setSaveOpStatus] = useState<CloudSaveStatus>('idle');
 
   const assetUrlRef = useRef<string | null>(null);
   const analyzeAbortRef = useRef<AbortController | null>(null);
   const autosaveTimerRef = useRef<number | null>(null);
   const lastSavedSnapshotRef = useRef<string>('');
-  const savedCloudExportMapRef = useRef<Set<string>>(new Set());
 
   const hasUnsavedChanges =
     Boolean(asset) &&
@@ -170,39 +160,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = initAnonymousAuth((next) => {
-      setAuthState(next);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!authState.available || !authState.uid || !isOnline) return;
     let cancelled = false;
-    setProjectsLoading(true);
-
-    Promise.all([
-      fetchUserProjects(authState.uid),
-      fetchUserExports(authState.uid),
-    ])
+    Promise.all([loadLocalProjects(), loadLocalExports()])
       .then(([projects, exportsList]) => {
         if (cancelled) return;
         setSavedProjects(projects);
-        setCloudExports(exportsList);
+        setPersistedExports(exportsList);
       })
       .catch((err) => {
-        if (cancelled) return;
-        console.warn('Cloud library load failed:', err);
-        setAuthState((prev) => ({ ...prev, available: false }));
-      })
-      .finally(() => {
-        if (!cancelled) setProjectsLoading(false);
+        console.warn('Could not load local library:', err);
       });
-
     return () => {
       cancelled = true;
     };
-  }, [authState.available, authState.uid, isOnline]);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -373,9 +344,9 @@ export default function App() {
     buildSnapshotKey,
   ]);
 
-  const performCloudSave = useCallback(
+  const performLocalSave = useCallback(
     async (manualTrigger: boolean) => {
-      if (!asset || !authState.available || !authState.uid || !isOnline) return;
+      if (!asset) return;
       if (autosaveTimerRef.current !== null) {
         window.clearTimeout(autosaveTimerRef.current);
         autosaveTimerRef.current = null;
@@ -408,51 +379,17 @@ export default function App() {
 
       setSaveOpStatus('saving');
       try {
-        const savedId = await saveUserProject(authState.uid, activeProjectId, draft);
+        const { savedId, projects } = await saveLocalProject(activeProjectId, draft);
         setActiveProjectId(savedId);
         lastSavedSnapshotRef.current = snapKey;
+        setSavedProjects(projects);
         setSaveOpStatus('saved');
-
-        const nowMs = Date.now();
-        const savedTitle =
-          (hookText.trim() || asset.fileName).slice(
-            0,
-            APP_CONFIG.PROJECT_TITLE_MAX_CHARS
-          ) || 'Untitled clip';
-        const optimisticItem: SavedProject = {
-          id: savedId,
-          title: savedTitle,
-          sourceFileName: asset.fileName,
-          sourceDurationSec: asset.durationSec,
-          trim: { start: framing.trimStartSec, end: framing.trimEndSec },
-          cropOffset: framing.cropOffset,
-          zoom: framing.zoom,
-          backgroundBlur: framing.backgroundBlur,
-          backgroundDim: framing.backgroundDim,
-          audioBoostDb: framing.audioBoostDb,
-          hook: hookText,
-          captions,
-          captionStyle,
-          motionPreset: framing.motionPreset,
-          hookIntro: hookAnimation,
-          progressBar: showProgressBar,
-          brandId: brand,
-          aspect: aspectRatio,
-          postCopy,
-          createdAtMs: nowMs,
-          updatedAtMs: nowMs,
-        };
-
-        setSavedProjects((prev) => [
-          optimisticItem,
-          ...prev.filter((p) => p.id !== savedId),
-        ]);
 
         if (manualTrigger) {
           showToast('success', STRINGS.editor.savedToast);
         }
       } catch (err) {
-        console.warn('Cloud project save failed:', err);
+        console.warn('Local project save failed:', err);
         setSaveOpStatus('idle');
         if (manualTrigger) {
           showToast('error', STRINGS.editor.saveErrorToast);
@@ -461,9 +398,6 @@ export default function App() {
     },
     [
       asset,
-      authState.available,
-      authState.uid,
-      isOnline,
       activeProjectId,
       framing,
       hookText,
@@ -479,14 +413,11 @@ export default function App() {
     ]
   );
 
-  // Debounced autosave while editing in /editor
+  // Debounced autosave to IndexedDB / localStorage while editing in /editor
   useEffect(() => {
     if (
       normalizedPath !== ROUTES.EDITOR ||
       !asset ||
-      !authState.available ||
-      !authState.uid ||
-      !isOnline ||
       exportStatus === 'exporting'
     ) {
       return;
@@ -506,7 +437,7 @@ export default function App() {
       window.clearTimeout(autosaveTimerRef.current);
     }
     autosaveTimerRef.current = window.setTimeout(() => {
-      void performCloudSave(false);
+      void performLocalSave(false);
     }, APP_CONFIG.AUTOSAVE_DEBOUNCE_MS);
 
     return () => {
@@ -518,13 +449,10 @@ export default function App() {
   }, [
     normalizedPath,
     asset,
-    authState.available,
-    authState.uid,
-    isOnline,
     exportStatus,
     currentSnapshotKey,
     activeProjectId,
-    performCloudSave,
+    performLocalSave,
   ]);
 
   const handleSelectFile = async (file: File) => {
@@ -708,10 +636,9 @@ export default function App() {
   };
 
   const handleDeleteSavedProject = async (projectId: string) => {
-    if (!authState.available || !authState.uid) return;
     try {
-      await deleteUserProject(authState.uid, projectId);
-      setSavedProjects((prev) => prev.filter((p) => p.id !== projectId));
+      const next = await deleteLocalProject(projectId);
+      setSavedProjects(next);
       if (activeProjectId === projectId) {
         setActiveProjectId(null);
         setSaveOpStatus('idle');
@@ -732,36 +659,20 @@ export default function App() {
     };
     setSessionExports((prev) => [enriched, ...prev]);
 
-    if (authState.available && authState.uid && isOnline) {
-      recordUserExport(authState.uid, {
-        projectId: activeProjectId,
-        title: item.title,
-        durationSec: item.durationSec,
-        format: item.format,
-        aspect: aspectRatio,
-        brandId: brand,
+    void recordLocalExport(enriched)
+      .then((next) => {
+        setPersistedExports(next);
       })
-        .then((cloudId) => {
-          savedCloudExportMapRef.current.add(cloudId);
-        })
-        .catch((err) => {
-          console.warn('Could not log export metadata to Firestore:', err);
-        });
-    }
+      .catch((err) => {
+        console.warn('Could not persist export metadata locally:', err);
+      });
   };
 
   const recentExports = useMemo(() => {
-    const visibleCloud = cloudExports.filter(
-      (exp) => !savedCloudExportMapRef.current.has(exp.id)
-    );
-    return [...sessionExports, ...visibleCloud].slice(0, APP_CONFIG.CLOUD_LIST_LIMIT);
-  }, [sessionExports, cloudExports]);
-
-  const cloudStatus: CloudSaveStatus = !isOnline
-    ? 'offline'
-    : authState.authReady && !authState.available
-      ? 'unavailable'
-      : saveOpStatus;
+    const sessionIds = new Set(sessionExports.map((exp) => exp.id));
+    const historyOnly = persistedExports.filter((exp) => !sessionIds.has(exp.id));
+    return [...sessionExports, ...historyOnly].slice(0, APP_CONFIG.CLOUD_LIST_LIMIT);
+  }, [sessionExports, persistedExports]);
 
   if (!browserSupport.supported) {
     return <UnsupportedPage missingApis={browserSupport.missingApis} />;
@@ -779,7 +690,7 @@ export default function App() {
           currentPath={normalizedPath}
           hasAsset={Boolean(asset)}
           isOnline={isOnline}
-          cloudStatus={cloudStatus}
+          cloudStatus={saveOpStatus}
           brand={brand}
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -803,8 +714,6 @@ export default function App() {
                   errorMessage={uploadError}
                   sessionExports={recentExports}
                   savedProjects={savedProjects}
-                  projectsLoading={projectsLoading}
-                  cloudAvailable={authState.available}
                   onSelectFile={handleSelectFile}
                   onUseSample={handleUseSample}
                   onClearError={() => setUploadError(null)}
@@ -848,9 +757,8 @@ export default function App() {
                   hasSourceAiCaptions={sourceAiCaptions.length > 0}
                   brand={brand}
                   exportStatus={exportStatus}
-                  cloudStatus={cloudStatus}
-                  canSaveProject={authState.available && isOnline}
-                  onSaveProject={() => void performCloudSave(true)}
+                  cloudStatus={saveOpStatus}
+                  onSaveProject={() => void performLocalSave(true)}
                   onChangeFraming={setFraming}
                   onChangeHookText={setHookText}
                   onChangeHookAnimation={setHookAnimation}

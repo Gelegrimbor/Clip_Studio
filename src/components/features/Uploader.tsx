@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  Cloud,
-  CloudOff,
   Download,
   Film,
   FolderOpen,
   Play,
   Sparkles,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { APP_CONFIG } from '../../config/app.config';
@@ -26,7 +25,6 @@ import { Card } from '../ui/Card';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState } from '../ui/ErrorState';
 import { Modal } from '../ui/Modal';
-import { Skeleton } from '../ui/Skeleton';
 import { Spinner } from '../ui/Spinner';
 
 interface UploaderProps {
@@ -36,8 +34,6 @@ interface UploaderProps {
   errorMessage: string | null;
   sessionExports: SessionExport[];
   savedProjects: SavedProject[];
-  projectsLoading: boolean;
-  cloudAvailable: boolean;
   onSelectFile: (file: File) => void;
   onUseSample: () => void;
   onClearError: () => void;
@@ -55,8 +51,6 @@ export const Uploader: React.FC<UploaderProps> = ({
   errorMessage,
   sessionExports,
   savedProjects,
-  projectsLoading,
-  cloudAvailable,
   onSelectFile,
   onUseSample,
   onClearError,
@@ -329,29 +323,21 @@ export const Uploader: React.FC<UploaderProps> = ({
         )}
       </section>
 
-      {/* Saved projects from Firestore */}
+      {/* Saved projects (IndexedDB / localStorage) */}
       <section className="flex flex-col gap-[var(--space-md)]">
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)]">
           <h2 className="text-[length:var(--text-xl)] font-[var(--weight-semibold)] text-[var(--color-foreground)]">
             {STRINGS.projects.heading}
           </h2>
-          {!cloudAvailable && (
-            <span className="inline-flex items-center gap-[var(--space-xs)] text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-              <CloudOff className="w-[var(--icon-sm)] h-[var(--icon-sm)]" aria-hidden="true" />
-              <span>{STRINGS.projects.cloudUnavailableNote}</span>
-            </span>
-          )}
+          <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
+            {STRINGS.projects.localOnlyNote}
+          </span>
         </div>
 
-        {projectsLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)]">
-            <Skeleton className="h-[calc(var(--touch-target-lg)*3)]" />
-            <Skeleton className="h-[calc(var(--touch-target-lg)*3)]" />
-          </div>
-        ) : savedProjects.length === 0 ? (
+        {savedProjects.length === 0 ? (
           <EmptyState
             icon={
-              <Cloud
+              <FolderOpen
                 className="w-[var(--icon-md)] h-[var(--icon-md)]"
                 aria-hidden="true"
               />
@@ -440,7 +426,7 @@ export const Uploader: React.FC<UploaderProps> = ({
         )}
       </section>
 
-      {/* Recent exports (Firestore history + in-session blobs) */}
+      {/* Recent exports (IndexedDB / localStorage history + in-session blobs) */}
       <section className="flex flex-col gap-[var(--space-md)]">
         <div className="flex items-center justify-between gap-[var(--space-md)]">
           <h2 className="text-[length:var(--text-xl)] font-[var(--weight-semibold)] text-[var(--color-foreground)]">
@@ -788,5 +774,5 @@ export const Uploader: React.FC<UploaderProps> = ({
 };
 
 const CloudUploadPlaceholderIcon: React.FC = () => (
-  <Cloud className="w-[var(--icon-lg)] h-[var(--icon-lg)]" aria-hidden="true" />
+  <Upload className="w-[var(--icon-lg)] h-[var(--icon-lg)]" aria-hidden="true" />
 );

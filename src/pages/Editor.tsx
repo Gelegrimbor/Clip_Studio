@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Cloud, Eye, Film, ImagePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Eye, Film, ImagePlus, Save, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CaptionEditor } from '../components/features/CaptionEditor';
 import { ExportBar } from '../components/features/ExportBar';
@@ -55,7 +55,6 @@ interface EditorPageProps {
   brand: BrandId;
   exportStatus: ExportStatus;
   cloudStatus: CloudSaveStatus;
-  canSaveProject: boolean;
   onSaveProject: () => void;
   onChangeFraming: (next: FramingSettings) => void;
   onChangeHookText: (next: string) => void;
@@ -89,7 +88,6 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   brand,
   exportStatus,
   cloudStatus,
-  canSaveProject,
   onSaveProject,
   onChangeFraming,
   onChangeHookText,
@@ -376,13 +374,12 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                   <Button
                     variant="secondary"
                     size="sm"
-                    disabled={!canSaveProject || isLocked}
+                    disabled={isLocked}
                     loading={cloudStatus === 'saving'}
-                    title={!canSaveProject ? STRINGS.editor.cloudUnavailableNote : undefined}
                     onClick={onSaveProject}
                     className="w-full"
                     icon={
-                      <Cloud
+                      <Save
                         className="w-[var(--icon-sm)] h-[var(--icon-sm)]"
                         aria-hidden="true"
                       />
@@ -393,11 +390,6 @@ export const EditorPage: React.FC<EditorPageProps> = ({
                       : STRINGS.editor.saveProject}
                   </Button>
                 </div>
-                {cloudStatus === 'unavailable' && (
-                  <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-                    {STRINGS.editor.cloudUnavailableNote}
-                  </span>
-                )}
               </div>
 
               <div className="flex flex-col gap-[var(--space-sm)]">
