@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAspect(aspect) {
+      return aspect is string && aspect in ['9:16', '1:1', '4:5'];
+    }
+
+    function isValidBrandId(brandId) {
+      return brandId is string && brandId in ['none', 'lepak-fm', 'kopi-radio'];
+    }
+
+    function isValidCaptionStyle(style) {
+      return style is string && style in ['bold-pop', 'karaoke', 'minimal', 'boxed'];
+    }
+
+    function isValidMotionPreset(preset) {
+      return preset is string && preset in ['none', 'slow-push', 'punch-in', 'drift'];
+    }
+
+    function isValidHookIntro(intro) {
+      return intro is string && intro in ['none', 'slide-down', 'pop'];
+    }
+
+    function isValidTrim(trim) {
+      return trim is map
+        && trim.keys().hasAll(['start', 'end'])
+        && trim.keys().hasOnly(['start', 'end'])
+        && trim.start is number
+        && trim.end is number
+        && trim.start >= 0
+        && trim.end > trim.start
+        && trim.end <= 300
+        && (trim.end - trim.start) <= 60;
+    }
+
+    function isValidCaptionsList(captions) {
+      return captions is list
+        && captions.size() <= 120
+        && (
+          captions.size() == 0
+          || (
+            captions[0] is map
+            && captions[0].keys().hasAll(['id', 'startSec', 'endSec', 'text'])
+            && captions[0].keys().hasOnly(['id', 'startSec', 'endSec', 'text'])
+            && isValidId(captions[0].id)
+            && captions[0].startSec is number
+            && captions[0].endSec is number
+            && captions[0].startSec >= 0
+            && captions[0].endSec > captions[0].startSec
+            && captions[0].text is string
+            && captions[0].text.size() <= 300
+          )
+        );
+    }
+
+    function isValidPostCopy(postCopy) {
+      return postCopy == null
+        || (
+          postCopy is map
+          && postCopy.keys().hasAll(['caption', 'hashtags'])
+          && postCopy.keys().hasOnly(['caption', 'hashtags'])
+          && postCopy.caption is string
+          && postCopy.caption.size() <= 150
+          && postCopy.hashtags is list
+          && postCopy.hashtags.size() <= 5
+          && (
+            postCopy.hashtags.size() == 0
+            || (postCopy.hashtags[0] is string && postCopy.hashtags[0].size() <= 40)
+          )
+        );
+    }
+
+    function isValidProject(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'sourceFileName', 'sourceDurationSec', 'trim',
+          'cropOffset', 'zoom', 'backgroundBlur', 'backgroundDim', 'audioBoostDb',
+          'hook', 'captions', 'captionStyle', 'motionPreset', 'hookIntro',
+          'progressBar', 'brandId', 'aspect', 'postCopy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'sourceFileName', 'sourceDurationSec', 'trim',
+          'cropOffset', 'zoom', 'backgroundBlur', 'backgroundDim', 'audioBoostDb',
+          'hook', 'captions', 'captionStyle', 'motionPreset', 'hookIntro',
+          'progressBar', 'brandId', 'aspect', 'postCopy', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.sourceFileName is string
+        && data.sourceFileName.size() >= 1
+        && data.sourceFileName.size() <= 255
+        && data.sourceDurationSec is number
+        && data.sourceDurationSec >= 1
+        && data.sourceDurationSec <= 300
+        && isValidTrim(data.trim)
+        && data.cropOffset is number
+        && data.cropOffset >= -50
+        && data.cropOffset <= 50
+        && data.zoom is number
+        && data.zoom >= 1
+        && data.zoom <= 2
+        && data.backgroundBlur is number
+        && data.backgroundBlur >= 0
+        && data.backgroundBlur <= 48
+        && data.backgroundDim is number
+        && data.backgroundDim >= 0
+        && data.backgroundDim <= 90
+        && data.audioBoostDb is number
+        && data.audioBoostDb >= 0
+        && data.audioBoostDb <= 12
+        && data.hook is string
+        && data.hook.size() <= 300
+        && isValidCaptionsList(data.captions)
+        && isValidCaptionStyle(data.captionStyle)
+        && isValidMotionPreset(data.motionPreset)
+        && isValidHookIntro(data.hookIntro)
+        && data.progressBar is bool
+        && isValidBrandId(data.brandId)
+        && isValidAspect(data.aspect)
+        && isValidPostCopy(data.postCopy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExport(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'projectId', 'title', 'fileName', 'durationSec',
+          'format', 'aspect', 'brandId', 'sizeBytes', 'createdAtLabel', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'projectId', 'title', 'fileName', 'durationSec',
+          'format', 'aspect', 'brandId', 'sizeBytes', 'createdAtLabel', 'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && (data.projectId == null || isValidId(data.projectId))
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 255
+        && data.durationSec is number
+        && data.durationSec > 0
+        && data.durationSec <= 65
+        && data.format is string
+        && data.format in ['MP4', 'WebM']
+        && isValidAspect(data.aspect)
+        && isValidBrandId(data.brandId)
+        && data.sizeBytes is number
+        && data.sizeBytes >= 0
+        && data.createdAtLabel is string
+        && data.createdAtLabel.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'sourceFileName', 'sourceDurationSec', 'trim',
+            'cropOffset', 'zoom', 'backgroundBlur', 'backgroundDim', 'audioBoostDb',
+            'hook', 'captions', 'captionStyle', 'motionPreset', 'hookIntro',
+            'progressBar', 'brandId', 'aspect', 'postCopy', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /exports/{exportId} {
+        allow get: if isOwner(userId) && isValidId(exportId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(exportId)
+          && isValidExport(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(exportId);
+      }
+    }
+  }
+}

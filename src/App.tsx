@@ -13,6 +13,15 @@ import { useToast } from './hooks/useToast';
 import { analyzeClipAudio } from './lib/audio';
 import { sliceCaptionsForTrim } from './lib/captions';
 import {
+  deleteCloudProject,
+  loadCloudExports,
+  loadCloudProjects,
+  recordCloudExport,
+  saveCloudProject,
+  subscribeToAuthReady,
+  type FirebaseAuthState,
+} from './lib/firebase';
+import {
   deleteLocalProject,
   loadLocalExports,
   loadLocalProjects,
@@ -136,6 +145,11 @@ export default function App() {
   const [savedProjects, setSavedProjects] = useState<SavedProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [saveOpStatus, setSaveOpStatus] = useState<CloudSaveStatus>('idle');
+  const [authState, setAuthState] = useState<FirebaseAuthState>({
+    authReady: false,
+    status: 'loading',
+    user: null,
+  });
 
   const assetUrlRef = useRef<string | null>(null);
   const analyzeAbortRef = useRef<AbortController | null>(null);
@@ -160,6 +174,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    return subscribeToAuthReady(setAuthState);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     Promise.all([loadLocalProjects(), loadLocalExports()])
       .then(([projects, exportsList]) => {
@@ -174,6 +192,43 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const uid = authState.user?.uid;
+    if (!authState.authReady || !uid) return;
+    let cancelled = false;
+    Promise.all([loadCloudProjects(uid), loadCloudExports(uid)])
+      .then(([cloudProjects, cloudExports]) => {
+        if (cancelled) return;
+        setSavedProjects((prevLocal) => {
+          const mergedMap = new Map<string, SavedProject>();
+          for (const item of prevLocal) mergedMap.set(item.id, item);
+          for (const item of cloudProjects) {
+            const existing = mergedMap.get(item.id);
+            if (!existing || item.updatedAtMs >= existing.updatedAtMs) {
+              mergedMap.set(item.id, item);
+            }
+          }
+          return Array.from(mergedMap.values())
+            .sort((a, b) => (b.updatedAtMs ?? 0) - (a.updatedAtMs ?? 0))
+            .slice(0, APP_CONFIG.CLOUD_LIST_LIMIT);
+        });
+        setPersistedExports((prevLocal) => {
+          const mergedMap = new Map<string, SessionExport>();
+          for (const item of cloudExports) mergedMap.set(item.id, item);
+          for (const item of prevLocal) {
+            if (!mergedMap.has(item.id)) mergedMap.set(item.id, item);
+          }
+          return Array.from(mergedMap.values()).slice(0, APP_CONFIG.CLOUD_LIST_LIMIT);
+        });
+      })
+      .catch((err) => {
+        console.warn('Cloud library sync unavailable; using local device storage:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authState.authReady, authState.user?.uid]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -379,17 +434,32 @@ export default function App() {
 
       setSaveOpStatus('saving');
       try {
-        const { savedId, projects } = await saveLocalProject(activeProjectId, draft);
+        const uid = authState.authReady ? authState.user?.uid : undefined;
+        let targetId = activeProjectId;
+        let savedToCloud = false;
+        if (uid) {
+          try {
+            const cloudRecord = await saveCloudProject(uid, activeProjectId, draft);
+            targetId = cloudRecord.id;
+            savedToCloud = true;
+          } catch (cloudErr) {
+            console.warn('Cloud project save failed; keeping local copy:', cloudErr);
+          }
+        }
+        const { savedId, projects } = await saveLocalProject(targetId, draft);
         setActiveProjectId(savedId);
         lastSavedSnapshotRef.current = snapKey;
         setSavedProjects(projects);
         setSaveOpStatus('saved');
 
         if (manualTrigger) {
-          showToast('success', STRINGS.editor.savedToast);
+          showToast(
+            'success',
+            savedToCloud ? STRINGS.editor.savedCloudToast : STRINGS.editor.savedToast
+          );
         }
       } catch (err) {
-        console.warn('Local project save failed:', err);
+        console.warn('Project save failed:', err);
         setSaveOpStatus('idle');
         if (manualTrigger) {
           showToast('error', STRINGS.editor.saveErrorToast);
@@ -399,6 +469,8 @@ export default function App() {
     [
       asset,
       activeProjectId,
+      authState.authReady,
+      authState.user?.uid,
       framing,
       hookText,
       hookAnimation,
@@ -637,6 +709,12 @@ export default function App() {
 
   const handleDeleteSavedProject = async (projectId: string) => {
     try {
+      const uid = authState.authReady ? authState.user?.uid : undefined;
+      if (uid) {
+        await deleteCloudProject(uid, projectId).catch((cloudErr) => {
+          console.warn('Cloud project delete failed:', cloudErr);
+        });
+      }
       const next = await deleteLocalProject(projectId);
       setSavedProjects(next);
       if (activeProjectId === projectId) {
@@ -666,6 +744,13 @@ export default function App() {
       .catch((err) => {
         console.warn('Could not persist export metadata locally:', err);
       });
+
+    const uid = authState.authReady ? authState.user?.uid : undefined;
+    if (uid) {
+      void recordCloudExport(uid, enriched).catch((cloudErr) => {
+        console.warn('Could not persist export metadata to cloud:', cloudErr);
+      });
+    }
   };
 
   const recentExports = useMemo(() => {
@@ -690,6 +775,7 @@ export default function App() {
           currentPath={normalizedPath}
           hasAsset={Boolean(asset)}
           isOnline={isOnline}
+          isCloudConnected={Boolean(authState.authReady && authState.user)}
           cloudStatus={saveOpStatus}
           brand={brand}
           theme={theme}
@@ -714,6 +800,7 @@ export default function App() {
                   errorMessage={uploadError}
                   sessionExports={recentExports}
                   savedProjects={savedProjects}
+                  isCloudConnected={Boolean(authState.authReady && authState.user)}
                   onSelectFile={handleSelectFile}
                   onUseSample={handleUseSample}
                   onClearError={() => setUploadError(null)}

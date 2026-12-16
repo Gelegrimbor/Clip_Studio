@@ -11,6 +11,7 @@ export const STRINGS = {
     leaveWarning: 'You have unsaved edits or an export in progress. Leave anyway?',
     cloudStatus: {
       saved: 'Saved on this device',
+      savedCloud: 'Saved to cloud',
       saving: 'Saving…',
       idle: 'Sync ready',
     },
@@ -53,10 +54,12 @@ export const STRINGS = {
     downloadAgain: 'Download',
     previewShort: 'Preview',
     cloudOnlyNote: 'Saved on this device',
+    cloudSyncedNote: 'Saved in cloud',
   },
   projects: {
     heading: 'Saved projects',
     localOnlyNote: 'Saved in this browser only.',
+    cloudSyncedNote: 'Synced to cloud & saved in this browser.',
     emptyTitle: 'No saved projects yet',
     emptyDescription:
       'Your edits save locally in this browser while your video stays safely on your device.',
@@ -128,6 +131,7 @@ export const STRINGS = {
     saveProject: 'Save project',
     savingProject: 'Saving…',
     savedToast: 'Project saved in browser.',
+    savedCloudToast: 'Project saved to cloud & browser.',
     saveErrorToast: 'Could not save project locally.',
     resetControls: 'Reset',
     controlsLocked: 'Locked',

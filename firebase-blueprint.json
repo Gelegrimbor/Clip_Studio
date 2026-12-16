@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "SavedProject": {
+      "title": "SavedProject",
+      "description": "User-scoped vertical short edit state (trim, framing, captions, hook, branding, post copy). Source video files stay local on the user's device.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the anonymous or signed-in owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Project display title derived from hook or source filename.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "sourceFileName": {
+          "type": "string",
+          "description": "Original local video file name used for re-matching on reopen.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "sourceDurationSec": {
+          "type": "number",
+          "description": "Source video duration in seconds (1..300)."
+        },
+        "trim": {
+          "type": "object",
+          "description": "Trim range { start, end } in seconds."
+        },
+        "cropOffset": {
+          "type": "number",
+          "description": "Horizontal crop pan offset (-50..50)."
+        },
+        "zoom": {
+          "type": "number",
+          "description": "Subject zoom multiplier (1..2)."
+        },
+        "backgroundBlur": {
+          "type": "number",
+          "description": "Backdrop blur radius in px (0..48)."
+        },
+        "backgroundDim": {
+          "type": "number",
+          "description": "Backdrop darkness percentage (0..90)."
+        },
+        "audioBoostDb": {
+          "type": "number",
+          "description": "Audio gain boost in dB (0..12)."
+        },
+        "hook": {
+          "type": "string",
+          "description": "Top headline hook text.",
+          "maxLength": 300
+        },
+        "captions": {
+          "type": "array",
+          "description": "Timed caption lines (max 120 items, each text <= 300 chars)."
+        },
+        "captionStyle": {
+          "type": "string",
+          "enum": ["bold-pop", "karaoke", "minimal", "boxed"],
+          "description": "Active caption style preset."
+        },
+        "motionPreset": {
+          "type": "string",
+          "enum": ["none", "slow-push", "punch-in", "drift"],
+          "description": "Camera motion preset."
+        },
+        "hookIntro": {
+          "type": "string",
+          "enum": ["none", "slide-down", "pop"],
+          "description": "Hook intro animation preset."
+        },
+        "progressBar": {
+          "type": "boolean",
+          "description": "Whether bottom progress bar overlay is enabled."
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["none", "lepak-fm", "kopi-radio"],
+          "description": "Station brand preset ID."
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5"],
+          "description": "Target export aspect ratio."
+        },
+        "postCopy": {
+          "type": "object",
+          "description": "Optional social post caption (<= 150 chars) and up to 5 hashtags, or null."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when project was last saved."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceFileName",
+        "sourceDurationSec",
+        "trim",
+        "cropOffset",
+        "zoom",
+        "backgroundBlur",
+        "backgroundDim",
+        "audioBoostDb",
+        "hook",
+        "captions",
+        "captionStyle",
+        "motionPreset",
+        "hookIntro",
+        "progressBar",
+        "brandId",
+        "aspect",
+        "postCopy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SessionExport": {
+      "title": "SessionExport",
+      "description": "Metadata record of an exported vertical short (no media bytes stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the anonymous or signed-in owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Optional parent project ID or null.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Export display title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Exported file name.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Exported clip duration in seconds (1..65 including optional 2s end card)."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["MP4", "WebM"],
+          "description": "Export container format."
+        },
+        "aspect": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "4:5"],
+          "description": "Export aspect ratio."
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["none", "lepak-fm", "kopi-radio"],
+          "description": "Station brand preset ID."
+        },
+        "sizeBytes": {
+          "type": "number",
+          "description": "Export file size in bytes."
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "description": "Human-readable creation time label.",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when export was recorded."
+        }
+      },
+      "required": [
+        "ownerId",
+        "projectId",
+        "title",
+        "fileName",
+        "durationSec",
+        "format",
+        "aspect",
+        "brandId",
+        "sizeBytes",
+        "createdAtLabel",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/SavedProject"
+      },
+      "description": "Saved vertical short editing projects owned by userId."
+    },
+    "/users/{userId}/exports/{exportId}": {
+      "schema": {
+        "$ref": "#/entities/SessionExport"
+      },
+      "description": "Immutable export metadata history owned by userId."
+    }
+  }
+}

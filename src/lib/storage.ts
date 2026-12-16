@@ -67,7 +67,12 @@ function sanitizePostCopy(postCopy: PostCopy | null): PostCopy | null {
   return { caption, hashtags };
 }
 
-function buildProjectRecord(
+export function sanitizeFirebaseId(rawId: string, fallbackPrefix = 'item'): string {
+  const cleaned = rawId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+  return cleaned || `${fallbackPrefix}-${Date.now()}`;
+}
+
+export function buildProjectRecord(
   id: string,
   draft: SaveProjectDraft,
   createdAtMs: number,

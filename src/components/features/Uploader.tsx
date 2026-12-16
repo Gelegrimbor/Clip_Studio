@@ -34,6 +34,7 @@ interface UploaderProps {
   errorMessage: string | null;
   sessionExports: SessionExport[];
   savedProjects: SavedProject[];
+  isCloudConnected?: boolean;
   onSelectFile: (file: File) => void;
   onUseSample: () => void;
   onClearError: () => void;
@@ -51,6 +52,7 @@ export const Uploader: React.FC<UploaderProps> = ({
   errorMessage,
   sessionExports,
   savedProjects,
+  isCloudConnected = false,
   onSelectFile,
   onUseSample,
   onClearError,
@@ -330,7 +332,9 @@ export const Uploader: React.FC<UploaderProps> = ({
             {STRINGS.projects.heading}
           </h2>
           <span className="text-[length:var(--text-xs)] text-[var(--color-muted-foreground)]">
-            {STRINGS.projects.localOnlyNote}
+            {isCloudConnected
+              ? STRINGS.projects.cloudSyncedNote
+              : STRINGS.projects.localOnlyNote}
           </span>
         </div>
 
@@ -556,7 +560,11 @@ export const Uploader: React.FC<UploaderProps> = ({
                             </>
                           )}
                           <span>•</span>
-                          <span>{STRINGS.sessionExports.cloudOnlyNote}</span>
+                          <span>
+                            {item.cloudOnly
+                              ? STRINGS.sessionExports.cloudSyncedNote
+                              : STRINGS.sessionExports.cloudOnlyNote}
+                          </span>
                         </div>
                       )}
                     </div>

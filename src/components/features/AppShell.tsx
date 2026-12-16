@@ -19,6 +19,7 @@ interface AppShellProps {
   currentPath: string;
   hasAsset: boolean;
   isOnline: boolean;
+  isCloudConnected?: boolean;
   cloudStatus: CloudSaveStatus;
   brand: BrandId;
   theme: ThemeMode;
@@ -32,6 +33,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentPath,
   hasAsset,
   isOnline,
+  isCloudConnected = false,
   cloudStatus,
   brand,
   theme,
@@ -176,7 +178,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                     aria-hidden="true"
                   />
                 )}
-                <span>{STRINGS.app.cloudStatus[cloudStatus]}</span>
+                <span>
+                  {cloudStatus === 'saved' && isCloudConnected
+                    ? STRINGS.app.cloudStatus.savedCloud
+                    : STRINGS.app.cloudStatus[cloudStatus]}
+                </span>
               </span>
             )}
 

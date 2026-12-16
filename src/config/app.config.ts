@@ -138,9 +138,9 @@ export const APP_CONFIG = {
   PLAYER_SEEK_STEP_SEC: 5,
   THEME_STORAGE_KEY: 'clip-studio-theme',
 
-  // Persistence & local storage
-  FIREBASE_ENABLED: false,
-  SAVE_MODE: 'local' as const,
+  // Persistence & cloud/local storage
+  FIREBASE_ENABLED: true,
+  SAVE_MODE: 'hybrid' as const,
   AUTOSAVE_DEBOUNCE_MS: 2000,
   CLOUD_LIST_LIMIT: 30,
   PROJECT_TITLE_MAX_CHARS: 160,
